@@ -281,8 +281,8 @@
           <div class="container">
             <div class="section-head">
               <p class="eyebrow" id="projets-label">Projects</p>
-              <h2 id="projets-title" data-reveal="words">From schema <em>to deployment.</em><span class="count" aria-hidden="true" data-nosplit>(05)</span></h2>
-              <p class="section-head__intro">Five projects: two live client sites, two student projects and the product I’m building right now.</p>
+              <h2 id="projets-title" data-reveal="words">From schema <em>to deployment.</em><span class="count" aria-hidden="true" data-nosplit>(06)</span></h2>
+              <p class="section-head__intro">Six projects: two live client sites, my former basketball club’s site (in progress), two student projects and the product I’m building right now.</p>
             </div>
           </div>
         </div>
@@ -368,6 +368,49 @@
                 </ul>
                 <div class="card__links">
                   <a class="btn btn--secondary ext magnetic" href="https://glorious-hall-4wah.vercel.app/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (<span translate="no">Glorious Hall</span>, new tab)</span></a>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="projects__panel">
+            <article class="card card--lynx" aria-labelledby="projet-lynx-eyes">
+              <figure class="card__visual">
+                <div class="card__stage" data-par>
+                  <div class="browser">
+                    <p class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url">Work in progress, home page</span></p>
+                    <img class="browser__shot" src="../src/assets/projects/lynx-eyes-desktop-720.webp" srcset="../src/assets/projects/lynx-eyes-desktop-720.webp 720w, ../src/assets/projects/lynx-eyes-desktop-1200.webp 1200w" sizes="(min-width: 64rem) 40vw, 80vw" width="1200" height="750" alt="Lynx Eyes Basketball website home page on desktop" loading="lazy" decoding="async">
+                  </div>
+                  <div class="device"><img src="../src/assets/projects/lynx-eyes-mobile.webp" srcset="../src/assets/projects/lynx-eyes-mobile.webp 360w, ../src/assets/projects/lynx-eyes-mobile-720.webp 720w" sizes="(min-width: 64rem) 10vw, 22vw" width="360" height="779" alt="Lynx Eyes Basketball website home page on mobile" loading="lazy" decoding="async"></div>
+                </div>
+              </figure>
+              <div class="card__body">
+                <h3 class="card__title" id="projet-lynx-eyes" translate="no">Lynx Eyes Basketball</h3>
+                <p class="status status--progress">Site in progress</p>
+                <p class="card__desc">Website for my former basketball club in Douala, which plays in the Littoral regional second division: raising its profile and attracting young players, sponsors and partners.</p>
+                <div class="card__groups">
+                  <div class="card__group">
+                    <h4 class="card__group-title">Technical</h4>
+                    <ul class="card__facts" role="list">
+                      <li><span translate="no">Django</span>&nbsp;6: five pages, kept up to date from the <span translate="no">Django</span> admin, without touching the code</li>
+                      <li>Ten models built around a club, including matches, squad and staff, training sessions, sponsorship needs and partners</li>
+                      <li>Production mode set through environment variables, static files served by <span translate="no">WhiteNoise</span>, 30 automated tests</li>
+                    </ul>
+                  </div>
+                  <div class="card__group">
+                    <h4 class="card__group-title">Design and experience</h4>
+                    <ul class="card__facts" role="list">
+                      <li>Built to convert: from the home page, each visitor picks their way in (fan, player, sponsor or business)</li>
+                      <li>Countdown to the next match, squad filterable by position</li>
+                      <li>Progress bars for sponsorship needs, <span translate="no">WhatsApp</span> contact with a pre-filled message</li>
+                    </ul>
+                  </div>
+                </div>
+                <ul class="tools" translate="no" role="list" aria-label="Tools">
+                  <li>Python</li><li>Django</li><li>SQLite</li><li>WhiteNoise</li>
+                </ul>
+                <div class="card__links">
+                  <a class="link link--standalone ext" href="https://github.com/yannsiaka1/lynx-eyes-basketball" target="_blank" rel="noopener">Website code<span class="sr-only"> (<span translate="no">Lynx Eyes Basketball</span>, new tab)</span></a>
                 </div>
               </div>
             </article>
@@ -532,7 +575,7 @@
           </li>
         </ul>
       </div>
-      <p class="scroll-progress projects__progress container" aria-hidden="true"><span>Scroll</span><span class="scroll-progress__bar"><i id="projectsBar"></i></span><span class="scroll-progress__count" id="projectsCount">01 / 05</span></p>
+      <p class="scroll-progress projects__progress container" aria-hidden="true"><span>Scroll</span><span class="scroll-progress__bar"><i id="projectsBar"></i></span><span class="scroll-progress__count" id="projectsCount">01 / 06</span></p>
     </div>
   </section>
 
