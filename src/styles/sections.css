@@ -121,6 +121,10 @@
   --tint: var(--tint-glorious);
 }
 
+.card--lynx {
+  --tint: var(--tint-lynx);
+}
+
 .card--easytravel {
   --tint: var(--tint-easytravel);
 }
