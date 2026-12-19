@@ -269,30 +269,36 @@ try {
       if (r.headerH > r.headerMin + 1) problems.push(`${path} à ${w} px : la barre passe sur deux lignes`);
       if (r.overlap) problems.push(`${path} à ${w} px : les onglets centrés chevauchent l’invite ou les boutons`);
       r.small.forEach((s) => problems.push(`${path} à ${w} px : cible trop petite, ${s}`));
-      // sur téléphone, menu ouvert (« Fermer » est plus large que « Menu ») et invite au chemin le plus long : la barre
-      // tient sur une ligne, sans déborder, et aucun de ses boutons ne rétrécit sous 48 px
+      // sur téléphone, menu ouvert (« Fermer » est plus large que « Menu »), en haut de page (invite entière de
+      // l'accueil, dont seul « ~ » peut rétrécir) puis sur le chemin le plus long (qui se coupe) : la barre tient sans
+      // déborder, l'invite ne passe pas sous les boutons, et aucun bouton ne rétrécit sous 48 px
       if (w < 1024) {
         const tight = await page.evaluate(async (target) => {
           const header = document.querySelector('.site-header__inner');
           if (!header) return null; // page sans barre (404)
-          const longest = [...document.querySelectorAll('[data-path]')].sort((a, b) => b.dataset.path.length - a.dataset.path.length)[0];
-          if (longest) {
-            window.scrollTo(0, longest.getBoundingClientRect().top + window.scrollY + 40);
-            await new Promise((resolve) => setTimeout(resolve, 300));
-          }
           const toggle = document.querySelector('.menu-toggle');
-          const open = toggle && toggle.offsetParent;
-          if (open) toggle.click();
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          const narrow = [...header.querySelectorAll('.btn')]
-            .filter((el) => el.offsetParent && el.getBoundingClientRect().width < target - 0.5)
-            .map((el) => `${el.classList[el.classList.length - 1]} (${Math.round(el.getBoundingClientRect().width)} px de large)`);
-          const result = { narrow, out: header.scrollWidth - header.clientWidth, h: header.getBoundingClientRect().height, min: parseFloat(getComputedStyle(header).minHeight) };
-          if (open) toggle.click();
-          return result;
+          const prompt = document.querySelector('.prompt');
+          const longest = [...document.querySelectorAll('[data-path]')].sort((a, b) => b.dataset.path.length - a.dataset.path.length)[0];
+          const found = [];
+          for (const where of ['haut de page', 'chemin le plus long']) {
+            if (where === 'chemin le plus long') {
+              if (!longest) break;
+              window.scrollTo(0, longest.getBoundingClientRect().top + window.scrollY + 40);
+            } else window.scrollTo(0, 0);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            const open = toggle && toggle.offsetParent;
+            if (open) toggle.click();
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            [...header.querySelectorAll('.btn')]
+              .filter((el) => el.offsetParent && el.getBoundingClientRect().width < target - 0.5)
+              .forEach((el) => found.push(`${where} : bouton trop étroit, ${el.classList[el.classList.length - 1]} (${Math.round(el.getBoundingClientRect().width)} px de large)`));
+            if (prompt && prompt.scrollWidth > prompt.clientWidth + 0.5) found.push(`${where} : l’invite passe sous les boutons (${prompt.scrollWidth - prompt.clientWidth} px)`);
+            if (header.scrollWidth > header.clientWidth || header.getBoundingClientRect().height > parseFloat(getComputedStyle(header).minHeight) + 1) found.push(`${where} : la barre déborde ou passe sur deux lignes`);
+            if (open) toggle.click();
+          }
+          return found;
         }, TARGET);
-        tight?.narrow.forEach((s) => problems.push(`${path} à ${w} px, menu ouvert : bouton de la barre trop étroit, ${s}`));
-        if (tight && (tight.out > 0 || tight.h > tight.min + 1)) problems.push(`${path} à ${w} px, menu ouvert : la barre déborde ou passe sur deux lignes`);
+        (tight || []).forEach((s) => problems.push(`${path} à ${w} px, menu ouvert, ${s}`));
       }
       await page.close();
     }
