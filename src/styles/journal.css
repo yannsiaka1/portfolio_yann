@@ -209,7 +209,7 @@
   width: var(--space-6);
   height: var(--space-6);
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--accent-bright);
   color: var(--on-accent);
   transition: background-color var(--fast) var(--ease);
 }
@@ -355,7 +355,7 @@
 }
 
 .prose li::marker {
-  color: var(--neutral);
+  color: var(--text-2);
 }
 
 .prose blockquote {

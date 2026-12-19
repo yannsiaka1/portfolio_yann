@@ -11,6 +11,7 @@ import { initClocks } from './ui/clocks.js';
 import { initNav } from './ui/nav.js';
 import { initCopy } from './ui/copy.js';
 import { initPause } from './ui/pause.js';
+import { initTheme } from './ui/theme.js';
 import { initCursor, initMagnetic } from './ui/cursor.js';
 import { initPosters } from './ui/posters.js';
 import { initReveals } from './sections/reveals.js';
@@ -88,6 +89,7 @@ export async function initApp() {
   initScroll();
   initNav();
   initPause();
+  initTheme();
   initCursor();
   initMagnetic();
   initCopy();

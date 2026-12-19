@@ -4,6 +4,8 @@ import { root } from './env.js';
 export const EVT_GL_READY = 'pf:gl-ready';
 export const EVT_INTRO = 'pf:intro';
 export const EVT_PAUSE = 'pf:pause';
+/** Le thème vient de changer (bouton de la barre, ou réglage de l'appareil tant que le visiteur n'a pas choisi). */
+export const EVT_THEME = 'pf:theme';
 
 export const state = {
   /** La scène 3D a rendu sa première image, ou a échoué (repli sans WebGL). */

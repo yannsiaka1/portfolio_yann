@@ -560,7 +560,7 @@ function page({ root, lang, dir, path, alternate, title: rawTitle, description: 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/atom+xml" title="${esc(T.siteTitle)}" vite-ignore href="${toRoot}${FEED}">
   <!-- même script que sur l'accueil, à l'octet près : son empreinte est autorisée par la politique de sécurité -->
-  <script>document.documentElement.classList.add('js')</script>
+  <script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
   <script type="module" src="/src/journal.js"></script>
 </head>
 <body>

@@ -9,8 +9,9 @@
 //                          aucun style en ligne (la politique les refuse)
 //   6. navigateur          sur le site servi avec les en-têtes de Vercel : aucune erreur ni violation de la
 //                          politique de sécurité, aucun défilement horizontal de 320 à 2 560 px, aucune erreur
-//                          d'accessibilité (axe, WCAG 2.2 AA, et texte contrasté à 7:1, règle du projet), barre sur
-//                          une ligne, cibles de 48 px, un lien vers une section ouvre la page sur elle
+//                          d'accessibilité (axe, WCAG 2.2 AA, et texte contrasté à 7:1, règle du projet) dans le thème
+//                          sombre comme dans le clair, barre sur une ligne, cibles de 48 px, un lien vers une section
+//                          ouvre la page sur elle, le bouton de thème change le thème et le retient
 //
 // Le navigateur utilisé est Google Chrome installé sur l'ordinateur (ou Edge) ; pour en choisir un autre :
 //   CHROME_PATH=/chemin/vers/chrome npm run verify
@@ -274,11 +275,12 @@ try {
   if (problems.length) fail('mise en page', [...new Set(problems)]);
   ok(`aucun défilement horizontal de ${WIDTHS[0]} à ${WIDTHS.at(-1)} px ni en paysage, barre sur une ligne, cibles d’au moins ${TARGET} px`);
 
-  // c) accessibilité : axe, règles WCAG 2.2 AA, sur téléphone et sur ordinateur, animations réduites (états finaux)
+  // c) accessibilité : axe, règles WCAG 2.2 AA, sur téléphone et sur ordinateur, animations réduites (états finaux),
+  //    dans les deux thèmes (le thème suit le réglage de l'appareil quand le visiteur n'a rien choisi)
   for (const path of pages) {
-    for (const w of [390, 1440]) {
+    for (const [w, scheme] of [[390, 'dark'], [1440, 'dark'], [390, 'light'], [1440, 'light']]) {
       // bypassCSP : la politique du site refuse, à raison, le script d'axe injecté pour l'audit (elle est vérifiée plus haut)
-      const page = await browser.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', bypassCSP: true });
+      const page = await browser.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', bypassCSP: true, colorScheme: scheme });
       await page.goto(origin + path, { waitUntil: 'networkidle' });
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => {
@@ -289,12 +291,14 @@ try {
         });
         return res.violations.map((v) => `${v.id} : ${v.help} (${v.nodes.length} élément(s), ex. ${v.nodes[0].target.join(' ')})`);
       });
-      violations.forEach((v) => problems.push(`${path} à ${w} px : ${v}`));
+      const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+      if (theme !== scheme) problems.push(`${path} : thème « ${theme} » au lieu de « ${scheme} », celui de l’appareil`);
+      violations.forEach((v) => problems.push(`${path} à ${w} px, thème ${scheme === 'light' ? 'clair' : 'sombre'} : ${v}`));
       await page.close();
     }
   }
   if (problems.length) fail('erreurs d’accessibilité', problems);
-  ok(`aucune erreur d’accessibilité (axe, WCAG 2.2 AA, contraste du texte à 7:1) sur ${pages.length} pages, à 390 et 1 440 px`);
+  ok(`aucune erreur d’accessibilité (axe, WCAG 2.2 AA, contraste du texte à 7:1) sur ${pages.length} pages, à 390 et 1 440 px, dans les deux thèmes`);
 
   // d) arrivée par un lien vers une section (onglets du journal, « Me contacter » sous une note, liens du CV), animations
   //    actives, à la souris et au doigt : la page s'ouvre sur la section, juste sous la barre, son contenu affiché
@@ -335,6 +339,41 @@ try {
   }
   if (problems.length) fail('liens vers une section', problems);
   ok('un lien vers une section ouvre la page sur elle, à la souris et au doigt, depuis le journal comme depuis l’extérieur');
+
+  // e) bouton de thème : il change le thème, le retient d'une page à l'autre, et prime sur le réglage de l'appareil
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+    const page = await context.newPage();
+    await page.goto(origin + '/', { waitUntil: 'networkidle' });
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    // sur ordinateur, un carré de 48 px, icône seule, comme les autres boutons à icône
+    const [w, h] = await page.evaluate(() => {
+      const box = document.getElementById('themeToggle').getBoundingClientRect();
+      return [box.width, box.height];
+    });
+    await page.click('#themeToggle');
+    const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, label: document.getElementById('themeToggle').textContent.trim() }));
+    // thème posé de l'extérieur (un outil d'aperçu qui affiche une copie du site dans un cadre hors de
+    // Vercel) : le bouton suit l'attribut
+    const outside = await page.evaluate(async () => {
+      document.documentElement.dataset.theme = 'dark';
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const label = document.getElementById('themeToggle').textContent.trim();
+      document.documentElement.dataset.theme = 'light';
+      return label;
+    });
+    await page.goto(origin + (pages.includes('/journal/') ? '/journal/' : '/en/'), { waitUntil: 'networkidle' });
+    const kept = await page.evaluate(() => document.documentElement.dataset.theme);
+    await context.close();
+    if (Math.abs(w - 48) > 0.5 || Math.abs(h - 48) > 0.5) problems.push(`bouton de thème de ${Math.round(w)} × ${Math.round(h)} px à 1 440 px de large, au lieu d’un carré de 48 px`);
+    if (before !== 'dark') problems.push(`thème de départ « ${before} » au lieu de celui de l’appareil (sombre)`);
+    if (after.theme !== 'light') problems.push('le bouton de thème ne passe pas au thème clair');
+    if (!/sombre|dark/i.test(after.label)) problems.push(`libellé du bouton après le clic : « ${after.label} » (attendu : passer au thème sombre)`);
+    if (!/clair|light/i.test(outside)) problems.push(`libellé du bouton quand le thème change de l’extérieur : « ${outside} » (attendu : passer au thème clair)`);
+    if (kept !== 'light') problems.push('le thème choisi n’est pas retenu sur la page suivante');
+  }
+  if (problems.length) fail('bouton de thème', problems);
+  ok('le bouton de thème change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
 } finally {
   await browser.close();
   server.close();

@@ -322,6 +322,12 @@
   opacity: 0;
 }
 
+/* une affiche par thème, photographiée sur son fond : seule celle du thème affiché se charge (images différées) */
+:root[data-theme="light"] .hero__fallback--dark,
+:root:not([data-theme="light"]) .hero__fallback--light {
+  display: none;
+}
+
 .no-gl .hero__fig,
 .no-gl .hero__hint,
 .no-gl .hero__symbol,

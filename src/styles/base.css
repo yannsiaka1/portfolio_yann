@@ -85,7 +85,7 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--accent-bright);
   color: var(--on-accent);
 }
 
