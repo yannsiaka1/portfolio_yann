@@ -193,6 +193,7 @@
   --hero-rise: 1.25rem; /* 20 px : la ligne monte de cette hauteur en entrant */
   --blink: 1.1s; /* curseur de l'invite */
   --grain-opacity: 0.055;
+  --grain-filter: none; /* grain clair sur le fond sombre ; aucun filtre, rien à calculer */
   --grain-step: 1.1s; /* le grain change cinq fois par cycle */
 }
 
@@ -226,7 +227,8 @@
   --shadow-mock: 0 2.4em 5em rgb(60 48 24 / 0.18);
   --shadow-device: 0 1.6em 3.2em rgb(60 48 24 / 0.22);
 
-  --grain-opacity: 0.04; /* grain foncé : chrome.css l'inverse sur le fond clair */
+  --grain-opacity: 0.04;
+  --grain-filter: invert(1); /* le même grain, inversé : des grains foncés sur le fond clair */
 }
 
 

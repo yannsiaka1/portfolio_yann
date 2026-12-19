@@ -218,8 +218,8 @@ function start() {
   /* ---------- pistes, éclairs, paquets ---------- */
   const traceGroup = new THREE.Group();
   scene.add(traceGroup);
-  const DIM = ACCENT.clone().multiplyScalar(0.36);
-  const HOT = ACCENT.clone().lerp(new THREE.Color(0xffffff), 0.2);
+  const DIM = new THREE.Color(); // piste au repos et piste chauffée : teintes posées par applyTheme, selon le thème
+  const HOT = new THREE.Color();
   const traces = TRACE_DEFS.map((pts) => {
     const dense = resample(pts, 0.04);
     const g = new THREE.BufferGeometry().setFromPoints(dense);
@@ -256,14 +256,23 @@ function start() {
 
   // Thème clair ou sombre : le fond de la scène suit la page. Les éclairs et les paquets s'ajoutent à la lumière du
   // fond (mélange additif) : visibles sur le sombre, ils disparaîtraient sur le clair, où ils deviennent opaques, à
-  // l'ambre profond du texte (--accent). Le verre se fume sur le clair (GLASS_TINT). Aucun matériau n'est recompilé :
-  // le mélange et la teinte se lisent à chaque image.
+  // l'ambre profond du texte (--accent). Les pistes chauffées doivent ressortir : de l'ambre éteint à l'ambre vif sur
+  // le sombre, de l'encre adoucie à l'encre pleine sur le clair (l'ambre vif s'y fondrait dans le fond). Le verre se
+  // fume sur le clair (GLASS_TINT). Aucun matériau n'est recompilé : mélange et teintes se lisent à chaque image.
   const INK = new THREE.Color();
+  const WHITE = new THREE.Color(0xffffff);
   function applyTheme() {
     const light = root.dataset.theme === 'light';
     BG.set(token('--bg'));
     renderer.setClearColor(BG, 1);
     INK.set(token('--accent'));
+    if (light) {
+      DIM.copy(INK).lerp(BG, 0.15); // après le rendu (ACES) : 3:1 sur le fond au repos, 8:1 chauffée
+      HOT.copy(INK);
+    } else {
+      DIM.copy(ACCENT).multiplyScalar(0.36);
+      HOT.copy(ACCENT).lerp(WHITE, 0.2);
+    }
     const blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
     bolts.forEach((b, i) => {
       b.mat.blending = blending;
@@ -632,7 +641,7 @@ function start() {
   };
   window.addEventListener(EVT_PAUSE, refreshStill, { signal });
   window.addEventListener(EVT_THEME, applyTheme, { signal });
-  applyTheme(); // thème de l'arrivée : en clair, les éclairs sont opaques dès le départ
+  applyTheme(); // thème de l'arrivée : teintes des pistes, et en clair, éclairs opaques dès le départ
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', refreshStill, { signal });
   else motionQuery.addListener(refreshStill);
 

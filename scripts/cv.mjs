@@ -82,7 +82,7 @@ function page(lang, c) {
 <header class="tete">
   <h1 class="nom">${esc(c.nom)}</h1>
   <p class="accroche">${esc(c.accroche)}</p>
-  <p class="contact">${esc(contact.ville)}${sep}<a href="mailto:${esc(contact.courriel)}">${esc(contact.courriel)}</a>${sep}GitHub: <a href="https://github.com/${esc(contact.github)}">${esc(contact.github)}</a>${sep}LinkedIn: <a href="https://www.linkedin.com/in/${esc(contact.linkedin)}/">${esc(contact.linkedin)}</a></p>
+  <p class="contact">${esc(contact.ville)}${sep}<a href="mailto:${esc(contact.courriel)}">${esc(contact.courriel)}</a>${sep}GitHub${esc(c.deuxPoints)}<a href="https://github.com/${esc(contact.github)}">${esc(contact.github)}</a>${sep}LinkedIn${esc(c.deuxPoints)}<a href="https://www.linkedin.com/in/${esc(contact.linkedin)}/">${esc(contact.linkedin)}</a></p>
 </header>
 <h2>${esc(c.rubriques.profil)}</h2>
 <p class="profil">${esc(c.profil)}</p>
@@ -144,5 +144,5 @@ try {
 if (overflow) fail(overflow);
 for (const [file, data] of files) {
   writeFileSync(file, data);
-  console.log(`✓ ${file.slice(ROOT.length)} : une page, ${Math.round(data.length / 1024)} ko`);
+  console.log(`✓ ${file.slice(ROOT.length)} : une page, ${Math.round(data.length / 1000)} ko (taille à reporter à côté des liens du CV)`);
 }

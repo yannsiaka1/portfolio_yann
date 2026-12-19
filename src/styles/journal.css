@@ -355,7 +355,7 @@
 }
 
 .prose li::marker {
-  color: var(--neutral);
+  color: var(--text-2);
 }
 
 .prose blockquote {

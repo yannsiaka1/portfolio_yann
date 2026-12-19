@@ -122,14 +122,15 @@ Toutes les valeurs viennent de `src/styles/tokens.css` : aucune couleur, taille 
 ## Thème clair et thème sombre
 
 - **Par défaut, le réglage de l'appareil** : le site s'affiche en clair ou en sombre selon `prefers-color-scheme`, et suit ce réglage s'il change pendant la visite, tant que le visiteur n'a rien choisi.
-- **Un bouton dans la barre**, avant « Me contacter » : un soleil ou une lune, et un libellé qui dit l'action (« Passer au thème clair », « Passer au thème sombre »). Dès 1024 px, seule l'icône se voit (le libellé reste lu par les lecteurs d'écran et s'affiche en infobulle) ; dans le menu mobile, le bouton porte son libellé. Le choix est gardé dans le navigateur (`localStorage`, clé `theme`) et vaut pour toutes les pages, journal compris (`src/ui/theme.js`).
+- **Un bouton dans la barre**, avant « Me contacter » : un soleil ou une lune à l'accent, comme le globe du bouton de langue, et un libellé qui dit l'action (« Passer au thème clair », « Passer au thème sombre »). Dès 1024 px, seule l'icône se voit, dans un carré de 48 px (le libellé reste lu par les lecteurs d'écran et s'affiche en infobulle) ; dans le menu mobile, le bouton porte son libellé. Le choix est gardé dans le navigateur (`localStorage`, clé `theme`) et vaut pour toutes les pages, journal compris ; les onglets ouverts suivent (`src/ui/theme.js`).
+- **Une seule source, l'attribut `data-theme`** de `<html>` : quoi qu'il le change (le bouton, l'appareil, un autre onglet, ou une page qui affiche le site dans un cadre), le bouton, la couleur de la barre du navigateur et la scène 3D suivent.
 - **Pas d'éclair au chargement** : une ligne de script dans le `<head>` pose `data-theme` sur `<html>` avant le premier affichage ; elle est autorisée par son empreinte dans `vercel.json`, que `npm run verify` contrôle. Sans JavaScript, le site reste sombre et le bouton n'apparaît pas.
 - **Jetons** : le bloc `:root[data-theme="light"]` de `tokens.css` redéfinit les couleurs (deux colonnes du tableau ci-dessus) ; aucun autre fichier n'écrit de couleur.
 - **Deux ambres** : sur le fond clair, l'ambre vif ne tient pas 7:1 comme texte. `--accent` (texte, focus, pastilles, traits) y devient un ambre d'encre, `--accent-bright` garde l'ambre vif là où du texte foncé est posé dessus et pour la lumière du symbole. En sombre, c'est le même ambre.
-- **Symbole 3D** : il change de thème sans recharger la scène. Fond pris sur `--bg` ; en clair, étincelles et paquets tracés à l'encre (la lumière additive disparaîtrait sur un fond clair) et verre fumé au lieu de doré.
+- **Symbole 3D** : il change de thème sans recharger la scène. Fond pris sur `--bg` ; en clair, étincelles et paquets tracés à l'encre (la lumière additive disparaîtrait sur un fond clair), pistes qui passent de l'encre adoucie à l'encre pleine quand on les survole (l'ambre vif s'effacerait), et verre fumé au lieu de doré.
 - **Affiches du symbole** : une par thème et par matériau (`symbole-verre`, `symbole-metal`, suivies de `-clair` pour le thème clair) ; seule celle du thème affiché est téléchargée.
-- **Grain** : inversé sur le fond clair.
-- **Vérifié** : `npm run verify` passe axe et le contraste du texte à 7:1 sur toutes les pages dans les deux thèmes, à 390 et 1 440 px, puis clique le bouton : le thème et le libellé changent, et le choix tient sur une page du journal.
+- **Grain** : inversé sur le fond clair, par un jeton (`--grain-filter`) ; aucun filtre en sombre.
+- **Vérifié** : `npm run verify` passe axe et le contraste du texte à 7:1 sur toutes les pages dans les deux thèmes, à 390 et 1 440 px, puis clique le bouton : le thème et le libellé changent, et le choix tient sur une page du journal. Il vérifie aussi que le bouton suit un thème posé de l'extérieur, et qu'il reste un carré de 48 px sur ordinateur.
 
 ## Le hero 3D
 
@@ -210,7 +211,8 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 
 - **Deux versions** : `public/cv/yann-siaka-cv.pdf` (français) et `public/cv/yann-siaka-cv-en.pdf` (anglais), même mise en page et même contenu, une page au format Lettre, sans numéro de téléphone. Proposées dans le hero, dans Contact et dans le pied de page ; le nom donné au fichier téléchargé suit sa langue (`Yann-Siaka-CV-FR.pdf`, `Yann-Siaka-CV-EN.pdf`).
 - **Le texte** est dans `scripts/cv/contenu.mjs`, une entrée par langue, rubrique par rubrique. Après une modification, `npm run cv` refait les deux PDF : mise en page du CV d'origine, police Arimo (la famille de Liberation Sans) incluse dans le fichier, liens cliquables (courriel, GitHub, LinkedIn, sites des projets), PDF balisé pour les lecteurs d'écran. Si une version dépasse une page, le script s'arrête sans rien écrire et dit laquelle.
-- **Traduction** faite à la main, comme le site : les diplômes gardent leur intitulé d'origine à côté de leur équivalent anglais, et le DUT est expliqué (*two-year university diploma*).
+- **Traduction** faite à la main, comme le site, en orthographe canadienne : la licence garde son intitulé d'origine à côté de son équivalent anglais, et le DUT est expliqué (*two-year university diploma*).
+- **Taille annoncée** : à côté de chaque lien, les lecteurs d'écran entendent la taille du fichier (33 ko en français, 32 ko en anglais, en ko de 1 000 octets). `npm run cv` l'affiche : la reporter dans `index.html` et `en/index.html` si elle change.
 
 ## Accessibilité et performance
 

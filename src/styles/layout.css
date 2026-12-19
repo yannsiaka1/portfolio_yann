@@ -78,8 +78,8 @@
 
 /* Bouton de langue : toujours dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent.
    « English » (ou « Français ») dès 1440 px, « EN » (ou « FR ») en dessous, où les onglets centrés laissent juste la
-   place au bouton de thème ; le mot entier reste lu
-   par les lecteurs d'écran. Il pousse la navigation (ou le bouton Menu) à droite. */
+   place au bouton de thème ; le mot entier reste lu par les lecteurs d'écran. Il pousse la navigation (ou le bouton
+   Menu) à droite. */
 .lang-switch {
   margin-left: auto;
 }
@@ -276,6 +276,7 @@ html:not(.js) .theme-toggle {
   flex: none;
   width: var(--icon-ui);
   height: var(--icon-ui);
+  color: var(--accent);
 }
 
 :root[data-theme="light"] .theme-toggle__sun,
@@ -283,8 +284,10 @@ html:not(.js) .theme-toggle {
   display: none;
 }
 
+/* dès 1024 px, carré de 48 px, icône seule. « .site-nav » devant : sans lui, le padding de .btn, importé après
+   layout.css, l'emporterait et le bouton ferait 50 px de large. */
 @media (min-width: 64rem) {
-  .theme-toggle {
+  .site-nav .theme-toggle {
     flex: none;
     width: var(--target);
     padding-inline: 0;

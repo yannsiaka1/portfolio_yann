@@ -86,7 +86,7 @@ export const CV = {
       ['Français', 'natif (C2 oral / C1 écrit)'],
       ['Anglais', 'B2'],
     ],
-    deuxPoints: ' : ',
+    deuxPoints: '\u00a0: ', // espace insécable : le deux-points ne passe jamais seul à la ligne
   },
 
   en: {
@@ -103,7 +103,7 @@ export const CV = {
       formation: 'Education & languages',
     },
     profil:
-      'Junior software developer with a degree in software engineering and hands-on experience with Laravel, React.js and Python. Web application and REST API design, database modeling, testing, Git/GitHub version control and cloud deployment. Strong interest in back-end development, application architecture and software quality.',
+      'Junior software developer with a degree in software engineering and hands-on experience with Laravel, React.js and Python. Web application and REST API design, database modelling, testing, Git/GitHub version control and cloud deployment. Strong interest in back-end development, application architecture and software quality.',
     competences: [
       ['Languages', 'PHP, JavaScript, Python, SQL, HTML5, CSS3'],
       ['Frameworks', 'Laravel, React.js, Flask, Django, Node.js, Bootstrap'],

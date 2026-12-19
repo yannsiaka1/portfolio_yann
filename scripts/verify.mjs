@@ -346,18 +346,33 @@ try {
     const page = await context.newPage();
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    // sur ordinateur, un carré de 48 px, icône seule, comme les autres boutons à icône
+    const [w, h] = await page.evaluate(() => {
+      const box = document.getElementById('themeToggle').getBoundingClientRect();
+      return [box.width, box.height];
+    });
     await page.click('#themeToggle');
     const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, label: document.getElementById('themeToggle').textContent.trim() }));
+    // thème posé de l'extérieur (une page qui affiche le site dans un cadre) : le bouton suit l'attribut
+    const outside = await page.evaluate(async () => {
+      document.documentElement.dataset.theme = 'dark';
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const label = document.getElementById('themeToggle').textContent.trim();
+      document.documentElement.dataset.theme = 'light';
+      return label;
+    });
     await page.goto(origin + (pages.includes('/journal/') ? '/journal/' : '/en/'), { waitUntil: 'networkidle' });
     const kept = await page.evaluate(() => document.documentElement.dataset.theme);
     await context.close();
+    if (Math.abs(w - h) > 0.5) problems.push(`bouton de thème de ${Math.round(w)} × ${Math.round(h)} px à 1 440 px de large, au lieu d’un carré`);
     if (before !== 'dark') problems.push(`thème de départ « ${before} » au lieu de celui de l’appareil (sombre)`);
     if (after.theme !== 'light') problems.push('le bouton de thème ne passe pas au thème clair');
     if (!/sombre|dark/i.test(after.label)) problems.push(`libellé du bouton après le clic : « ${after.label} » (attendu : passer au thème sombre)`);
+    if (!/clair|light/i.test(outside)) problems.push(`libellé du bouton quand le thème change de l’extérieur : « ${outside} » (attendu : passer au thème clair)`);
     if (kept !== 'light') problems.push('le thème choisi n’est pas retenu sur la page suivante');
   }
   if (problems.length) fail('bouton de thème', problems);
-  ok('le bouton de thème change le thème, le retient sur les autres pages et prime sur le réglage de l’appareil');
+  ok('le bouton de thème change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
 } finally {
   await browser.close();
   server.close();
