@@ -340,7 +340,8 @@ try {
   if (problems.length) fail('liens vers une section', problems);
   ok('un lien vers une section ouvre la page sur elle, à la souris et au doigt, depuis le journal comme depuis l’extérieur');
 
-  // e) bouton de thème : il change le thème, le retient d'une page à l'autre, et prime sur le réglage de l'appareil
+  // e) bouton de thème : dans la barre à toutes les largeurs ; il change le thème, le retient d'une page à l'autre, et
+  //    prime sur le réglage de l'appareil
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
     const page = await context.newPage();
@@ -372,8 +373,27 @@ try {
     if (!/clair|light/i.test(outside)) problems.push(`libellé du bouton quand le thème change de l’extérieur : « ${outside} » (attendu : passer au thème clair)`);
     if (kept !== 'light') problems.push('le thème choisi n’est pas retenu sur la page suivante');
   }
+  // sur téléphone aussi, le bouton est dans la barre, à côté de celui de langue : un carré de 48 px, qui change le
+  // thème sans ouvrir le menu
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(origin + '/', { waitUntil: 'networkidle' });
+    const r = await page.evaluate(() => {
+      const button = document.getElementById('themeToggle');
+      const box = button.getBoundingClientRect();
+      const bar = document.querySelector('.site-header__inner').getBoundingClientRect();
+      return { inMenu: !!button.closest('.site-nav'), w: box.width, h: box.height, inBar: box.width > 0 && box.top >= bar.top - 0.5 && box.bottom <= bar.bottom + 0.5 };
+    });
+    await page.tap('#themeToggle');
+    const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, open: document.querySelector('.site-header').classList.contains('is-open') }));
+    await context.close();
+    if (r.inMenu || !r.inBar) problems.push('sur téléphone, le bouton de thème n’est pas dans la barre : il ne doit pas falloir ouvrir le menu');
+    if (Math.abs(r.w - 48) > 0.5 || Math.abs(r.h - 48) > 0.5) problems.push(`bouton de thème de ${Math.round(r.w)} × ${Math.round(r.h)} px sur téléphone, au lieu d’un carré de 48 px`);
+    if (after.theme !== 'light' || after.open) problems.push('sur téléphone, le bouton de thème ne change pas le thème directement depuis la barre');
+  }
   if (problems.length) fail('bouton de thème', problems);
-  ok('le bouton de thème change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
+  ok('le bouton de thème, dans la barre sur ordinateur comme sur téléphone, change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
 } finally {
   await browser.close();
   server.close();
