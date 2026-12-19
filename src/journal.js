@@ -8,7 +8,9 @@ import './styles/journal-page.css';
 import { initNav } from './ui/nav.js';
 import { initClocks } from './ui/clocks.js';
 import { initVideos } from './ui/video.js';
+import { initTheme } from './ui/theme.js';
 
 initNav();
 initClocks();
 initVideos();
+initTheme();

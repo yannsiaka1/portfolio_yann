@@ -15,7 +15,8 @@
   --line-strong: rgb(238 236 230 / 0.4); /* 3,4:1 sur le fond : contour des boutons secondaires et du téléphone */
   --text: #eeece6; /* titres et texte courant : 15,9:1 sur le fond */
   --text-2: #aba79e; /* texte secondaire : 7,8:1 sur le fond */
-  --accent: #f2b13a; /* bouton principal, focus, lueur du symbole (lu par scene.js) : 9,9:1 */
+  --accent: #f2b13a; /* texte, focus, pastilles et traits d'accent : 9,9:1 */
+  --accent-bright: var(--accent); /* ambre vif : fond sous du texte (bouton principal, sélection), lueur du symbole (lu par scene.js) */
   --accent-hover: #f6c463;
   --accent-glow: rgb(242 177 58 / 0.22); /* halo de la couche active et du commit allumé */
   --on-accent: #17130a; /* texte sur l'accent : 9,8:1 */
@@ -193,6 +194,39 @@
   --blink: 1.1s; /* curseur de l'invite */
   --grain-opacity: 0.055;
   --grain-step: 1.1s; /* le grain change cinq fois par cycle */
+}
+
+/* ---------- thème clair ----------
+   Celui de l'appareil par défaut, celui du visiteur dès qu'il a choisi avec le bouton de la barre (src/ui/theme.js).
+   Le script en ligne de chaque page pose data-theme sur <html> avant le premier affichage : pas d'éclair sombre.
+   Mêmes rôles et mêmes contrastes que le thème sombre, contre le nouveau fond. L'ambre vif ne se lit pas sur un fond
+   clair (1,7:1) : il reste sous du texte foncé (--accent-bright), et --accent devient un ambre profond pour le
+   texte, le focus et les pastilles. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --line: rgb(23 22 19 / 0.12);
+  --line-strong: rgb(23 22 19 / 0.5); /* 3,4:1 sur le fond */
+  --text: #171613; /* 16,3:1 sur le fond */
+  --text-2: #4f4b44; /* 7,8:1 sur le fond, 7:1 sur --surface-2 */
+  --accent: #6a4100; /* 8:1 sur le fond */
+  --accent-bright: #f2b13a; /* sous --on-accent : 9,8:1 */
+  --accent-hover: #e9a630; /* sous --on-accent : 8,8:1 */
+  --accent-glow: rgb(242 177 58 / 0.32);
+  --on-accent: #17130a;
+  --live: #13562a; /* 7,9:1 */
+  --neutral: #66625a; /* 5,5:1 */
+  --danger: #8f2418; /* 7,8:1 sur le fond, 8,6:1 sur --surface */
+  --surface-2: #e9e7e1;
+
+  --chrome: #e2dfd8;
+  --chrome-dot: #c2beb5;
+  --shadow-mock: 0 2.4em 5em rgb(60 48 24 / 0.18);
+  --shadow-device: 0 1.6em 3.2em rgb(60 48 24 / 0.22);
+
+  --grain-opacity: 0.04; /* grain foncé : chrome.css l'inverse sur le fond clair */
 }
 
 

@@ -77,7 +77,8 @@
 }
 
 /* Bouton de langue : toujours dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent.
-   « English » (ou « Français ») dès 1280 px, « EN » (ou « FR ») en dessous ; le mot entier reste lu
+   « English » (ou « Français ») dès 1440 px, « EN » (ou « FR ») en dessous, où les onglets centrés laissent juste la
+   place au bouton de thème ; le mot entier reste lu
    par les lecteurs d'écran. Il pousse la navigation (ou le bouton Menu) à droite. */
 .lang-switch {
   margin-left: auto;
@@ -90,14 +91,14 @@
   color: var(--accent);
 }
 
-@media (min-width: 80rem) {
+@media (min-width: 90rem) {
   .lang-switch__short {
     display: none;
   }
 }
 
 /* La barre garde une seule ligne à toutes les largeurs, même sur la section au chemin le plus long. */
-@media (max-width: 79.99rem) {
+@media (max-width: 89.99rem) {
   .lang-switch__long {
     position: absolute;
     width: 1px;
@@ -147,6 +148,18 @@
 
   .site-nav .site-nav__link {
     --nav-link-pad: 0px;
+  }
+
+  /* les onglets sortis du flux, le bouton de thème suit celui de langue à l'écart ordinaire de la barre */
+  .site-nav .theme-toggle {
+    margin-left: 0;
+  }
+}
+
+/* de 1280 à 1440 px, onglets un peu resserrés : le groupe de droite (langue, thème, contact) tient à côté d'eux */
+@media (min-width: 80rem) and (max-width: 89.99rem) {
+  .site-nav .site-nav__list {
+    column-gap: var(--space-3);
   }
 }
 
@@ -247,6 +260,49 @@
   margin-left: var(--space-2);
 }
 
+/* Bouton de thème (src/ui/theme.js), juste avant « Me contacter » : icône seule dans la barre, icône et libellé dans le
+   menu mobile. Il montre le thème vers lequel il mène, comme son libellé : le soleil en sombre, la lune en clair. */
+.theme-toggle {
+  margin-left: var(--space-2);
+}
+
+/* sans JavaScript, il ne pourrait rien changer : absent. Avec, il est là dès le premier affichage (la classe js est
+   posée avant), sans décaler la barre. */
+html:not(.js) .theme-toggle {
+  display: none;
+}
+
+.theme-toggle__icon {
+  flex: none;
+  width: var(--icon-ui);
+  height: var(--icon-ui);
+}
+
+:root[data-theme="light"] .theme-toggle__sun,
+:root:not([data-theme="light"]) .theme-toggle__moon {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .theme-toggle {
+    flex: none;
+    width: var(--target);
+    padding-inline: 0;
+  }
+
+  .theme-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* la navigation : ses onglets, puis le bouton, sur une ligne */
 @media (min-width: 64rem) {
   .site-nav {
@@ -304,9 +360,14 @@
     color: var(--accent);
   }
 
-  .js .site-nav__cta {
+  .js .site-nav__cta,
+  .js .theme-toggle {
     width: 100%;
     margin: var(--space-3) 0 0;
+  }
+
+  .js .theme-toggle + .site-nav__cta {
+    margin-top: var(--space-2);
   }
 }
 

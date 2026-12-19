@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- Page servie par Vercel à toute adresse inconnue, en français et en anglais : on ne sait pas d'où vient le visiteur.
        Même script que sur l'accueil, à l'octet près : son empreinte est autorisée par la politique de sécurité. -->
-  <script>document.documentElement.classList.add('js')</script>
+  <script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
   <script type="module" src="/src/journal.js"></script>
 </head>
 <body>

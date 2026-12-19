@@ -15,9 +15,13 @@ npm run dev       # serveur de développement sur http://localhost:5173
 npm run build     # build de production dans dist/
 npm run preview   # sert dist/ pour vérifier le build
 npm run check:i18n  # vérifie que les pages française et anglaise gardent la même structure
-npm run verify    # vérification complète, point par point : build, deux langues, référencement, liens, sécurité, navigateur
+npm run verify    # vérification complète, point par point : build, deux langues, deux thèmes, référencement, liens, sécurité, navigateur
+npm run symbole   # photographie la scène 3D dans les deux thèmes : affiches du symbole et image de partage
+npm run cv        # refait les deux CV en PDF (français et anglais) depuis scripts/cv/contenu.mjs
 JOURNAL_DRAFTS=1 npm run build  # build avec les brouillons du journal (sinon visibles seulement en dev et sur les aperçus Vercel)
 ```
+
+`verify`, `symbole` et `cv` ont besoin de Google Chrome (ou de `CHROME_PATH=/chemin/vers/chrome` devant la commande).
 
 ## Structure
 
@@ -31,8 +35,10 @@ scripts/verify.mjs         vérification complète, point par point (npm run ver
 scripts/journal.mjs        journal : notes Markdown → pages, section de l'accueil, flux Atom (extension Vite)
 scripts/site.mjs           adresse du site dans les pages, sitemap.xml, robots.txt, page 404 (extension Vite)
 scripts/icons.mjs          génère public/icons.svg à partir de Simple Icons (mode d'emploi en tête du fichier)
-scripts/symbole.mjs        photographie la vraie scène 3D : affiches du symbole et image de partage (npm run symbole)
+scripts/symbole.mjs        photographie la vraie scène 3D, thème sombre et thème clair : affiches du symbole et image de partage (npm run symbole)
 scripts/og/og-image.html   mise en page de l'image de partage public/og/yann-siaka-3d.png, autour du symbole (symbole.png)
+scripts/cv.mjs             les deux CV en PDF, une page chacun, polices incluses (npm run cv)
+scripts/cv/contenu.mjs     le texte du CV, en français et en anglais
 content/journal/           les notes du journal : fr/, en/, images/, trois modèles et le mode d'emploi (README.md)
 journal/, en/journal/      pages du journal, générées à chaque lancement de Vite (ignorées par Git : ne pas modifier)
 vercel.json                en-têtes de sécurité et de cache ; adresses toujours terminées par « / » (/en/, /journal/…) ; l'ancienne image de partage redirigée vers la nouvelle
@@ -41,14 +47,14 @@ public/icons.svg           les logos des outils (hero et compétences), une seul
 public/og/                 image de partage (LinkedIn, messageries), 1200 × 630, avec le symbole en 3D
 public/posters/            affiches des vidéos de prototypes, posées à l'approche de leur carte (src/ui/posters.js)
 public/proofs/             pièce justificative agrandissable : attestation D-CLIC (720 et 1200 px)
-public/cv/yann-siaka-cv.pdf CV à télécharger (hero, Contact, pied de page), sans numéro de téléphone ; pour le mettre à jour, remplacer ce fichier en gardant son nom
+public/cv/                 les deux CV à télécharger, en français (yann-siaka-cv.pdf) et en anglais (yann-siaka-cv-en.pdf), sans numéro de téléphone ; générés par npm run cv
 src/
 ├── main.js                point d'entrée : polices, styles, interface, puis scène 3D chargée à part
 ├── journal.js             point d'entrée des pages du journal et de la page 404 : polices, styles, barre (sans 3D)
 ├── app.js                 assemble l'interface : le premier écran tout de suite, puis chaque section dans sa propre tâche
 ├── core/
 │   ├── env.js             préférences de l'appareil (souris, tactile, mouvement réduit), jetons, utilitaires DOM
-│   ├── state.js           état partagé avec la scène 3D, pause globale des animations
+│   ├── state.js           état partagé avec la scène 3D, pause globale des animations, changement de thème
 │   ├── i18n.js            langue de la page, pour les textes écrits par les scripts : t({ fr, en })
 │   ├── gsap.js            GSAP + ScrollTrigger enregistrés une seule fois
 │   ├── scroll.js          défilement doux Lenis, synchronisé avec ScrollTrigger et avec le focus clavier
@@ -58,6 +64,7 @@ src/
 │   ├── nav.js             invite « yann@siaka:~/section$ », section en cours, menu mobile, ancres
 │   ├── cursor.js          curseur personnalisé et boutons magnétiques (souris seulement)
 │   ├── pause.js           bouton pause de toutes les animations
+│   ├── theme.js           thème clair ou sombre : réglage de l'appareil, bouton de la barre, choix mémorisé
 │   ├── clocks.js          horloges Montréal et Douala, démarrées à l'approche de l'écran
 │   ├── posters.js         affiches des vidéos de prototypes, posées à l'approche de leur carte
 │   ├── video.js           vidéo d'une ressource du journal : le lecteur YouTube remplace le lien au clic
@@ -68,7 +75,7 @@ src/
 │   ├── formations.js      les 7 symboles, décrits panneau par panneau
 │   └── helpers.js         géométrie arrondie, courbes d'animation
 └── styles/                importés dans cet ordre par index.css
-    ├── tokens.css         la seule source des couleurs, tailles, espacements et rayons
+    ├── tokens.css         la seule source des couleurs (thème sombre, puis thème clair), tailles, espacements et rayons
     ├── base.css           remise à zéro, titres, focus, utilitaires
     ├── layout.css         conteneur, barre de navigation, sections, pied de page
     ├── components.css     bouton, lien, statut, outils, sur-titre, compteur, élément à filet, code, progression au défilement, formulaire, progression
@@ -84,31 +91,45 @@ src/
 - **Deux pages, une structure** : le français à la racine (`index.html`), l'anglais dans `en/` (`en/index.html`). Mêmes balises, mêmes identifiants, mêmes classes ; seuls changent le texte, les attributs lisibles (`alt`, `aria-label`, `title`, valeurs des choix), la langue (`lang="fr-CA"` ou `lang="en-CA"`) et les chemins (`../` dans `en/`).
 - **Traduction faite à la main** : je traduis moi-même, sans traducteur automatique, en vérifiant les termes métier et techniques (récit utilisateur, idempotence, jalons, projet tutoré traduit par *capstone project*) et en suivant l'orthographe canadienne (*colour*, *modelling*, *traveller*). Les visiteurs anglophones lisent ainsi un texte juste au lieu d'une traduction automatique de la page française.
 - **Textes des scripts** (menu mobile, bouton pause, vidéos, formulaire, indications du symbole 3D, horloges) : ils suivent la langue de la page par `src/core/i18n.js`, écrits sous la forme `t({ fr: '…', en: '…' })`.
-- **Passer d'une langue à l'autre** : un bouton toujours visible dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent : « English » ou « Français » dès 1280 px, « EN » ou « FR » en dessous (le mot entier reste lu par les lecteurs d'écran). Aussi « English version » ou « Version française » dans le pied de page. Attributs `hreflang` et `lang` sur ces liens. Pour que la barre tienne sur une ligne à toutes les largeurs, l'invite se raccourcit dans les sections : « ~/section$ » entre 1024 et 1279 px (les liens du menu y sont aussi resserrés), « yann:~/section$ » puis « ~/section$ » sur mobile ; à l'accueil, elle reste « yann@siaka:~$ » (« yann:~$ » entre 1024 et 1279 px).
+- **Passer d'une langue à l'autre** : un bouton toujours visible dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent : « English » ou « Français » dès 1440 px, « EN » ou « FR » en dessous (le mot entier reste lu par les lecteurs d'écran). Aussi « English version » ou « Version française » dans le pied de page. Attributs `hreflang` et `lang` sur ces liens. Pour que la barre tienne sur une ligne à toutes les largeurs, l'invite se raccourcit dans les sections : « ~/section$ » entre 1024 et 1279 px (les liens du menu y sont aussi resserrés, comme entre 1280 et 1439 px), « yann:~/section$ » puis « ~/section$ » sur mobile ; à l'accueil, elle reste « yann@siaka:~$ » (« yann:~$ » entre 1024 et 1279 px).
 - **Traducteurs automatiques** : `translate="no"` protège ce qui ne doit jamais être traduit. Il est posé sur les blocs (noms des projets, listes d'outils, extraits de code, invite de commande, adresses des maquettes, courriel, signature) et, dans le texte courant, sur chaque nom propre ou outil au nom de mot ordinaire, par un `<span translate="no">` (Precious, Glorious Hall, EasyTravel, Easy Life, Mobile Money, Vite, Render, Railway, Resend, Postman, Payhip, Flask, Laravel Sail, Search Console, GitHub Projects, IncH Class, World Education Services, le nom, les adresses de courriel). Une page traduite par Chrome ou Google Traduction dans une autre langue garde ces termes intacts. Limite : un texte alternatif (`alt`) ne peut pas être protégé en partie, un nom propre peut donc y être traduit.
 - **Modifier le contenu** : faire le même changement dans `index.html` et dans `en/index.html`, en protégeant les nouveaux noms propres de la même façon, puis lancer `npm run check:i18n`. Le script signale toute balise qui diffère et tout chemin de la page anglaise qui ne remonte pas d'un dossier (`../`).
-- **CV** : le fichier téléchargeable est en français. La page anglaise le dit (« Download my CV (French) »).
+- **CV** : en français et en anglais, même mise en page et même contenu (voir [CV](#cv)). Chaque page propose d'abord celui de sa langue, puis l'autre.
 
 ## Système de design
 
 Toutes les valeurs viennent de `src/styles/tokens.css` : aucune couleur, taille ou marge écrite en dur ailleurs.
 
-| Jeton | Valeur | Usage |
-| --- | --- | --- |
-| `--bg` | `#121211` | fond de page, identique au fond de la scène 3D |
-| `--surface` | `#1A1A18` | menu mobile, fond des captures pendant leur chargement |
-| `--text` | `#EEECE6` | titres et texte courant (15,9:1 sur le fond) |
-| `--text-2` | `#ABA79E` | texte secondaire (7,8:1) |
-| `--accent` | `#F2B13A` | bouton principal, focus, lueur du symbole (9,9:1) |
-| `--live` / `--neutral` | `#7CC48E` / `#8A867E` | pastilles de statut |
-| `--surface-2`, `--chrome`, `--bezel` | `#201F1C`, `#1D1C19`, `#23252C` | visuel d'un projet, barre du navigateur et contour du téléphone des maquettes |
-| `--tint-*` | une par projet | lueur du visuel, dans la couleur de la marque du projet |
+| Jeton | Sombre | Clair | Usage |
+| --- | --- | --- | --- |
+| `--bg` | `#121211` | `#F4F3EF` | fond de page, identique au fond de la scène 3D |
+| `--surface` | `#1A1A18` | `#FFFFFF` | menu mobile, fond des captures pendant leur chargement |
+| `--text` | `#EEECE6` | `#171613` | titres et texte courant (15,9:1 et 16,3:1 sur le fond) |
+| `--text-2` | `#ABA79E` | `#4F4B44` | texte secondaire (7,8:1 dans les deux thèmes) |
+| `--accent` | `#F2B13A` | `#6A4100` | texte, focus, pastilles et traits d'accent (9,9:1 et 8:1) |
+| `--accent-bright` | `#F2B13A` | `#F2B13A` | ambre vif sous du texte foncé (9,8:1) : bouton principal, sélection, bouton de lecture ; lumière du symbole |
+| `--live` / `--neutral` | `#7CC48E` / `#8A867E` | `#13562A` / `#66625A` | pastilles de statut |
+| `--surface-2`, `--chrome` | `#201F1C`, `#1D1C19` | `#E9E7E1`, `#E2DFD8` | visuel d'un projet, barre du navigateur des maquettes |
+| `--bezel` | `#23252C` | `#23252C` | contour du téléphone des maquettes |
+| `--tint-*` | une par projet | les mêmes | lueur du visuel, dans la couleur de la marque du projet |
 
 - **Typographie** : Archivo pour le texte (chasse 125 % pour le nom, 112 % pour les titres de niveau 3, normale ailleurs) ; Newsreader en italique fin pour les mots d'accent des titres et de la phrase d'À propos ; JetBrains Mono pour le code et les petites étiquettes techniques (sur-titres, outils, compteurs), jamais en capitales. Tailles de lecture : 15, 18, 21 ou 28 px ; tailles d'affichage fluides pour le nom, les titres de section (40 à 100 px, comme la première version), le nom des projets, la phrase d'À propos, les chiffres, le bandeau et la signature. Texte courant en 18 px, interligne 1,6, 62 caractères au plus par ligne. Aucun texte lisible sous 15 px (le texte dessiné dans une maquette fait partie de l'illustration).
 - **Espacement** : base 8 px (8, 16, 24, 32, 48, 64, 96, 128). Toute cible cliquable fait 48 px de haut.
 - **Composants** (`components.css`) : `.btn` (`--primary`, `--secondary`, `--icon`), `.link` (`--standalone` hors d'une phrase, `.ext` pour un lien externe), `.status` (`--live`, `--progress`, neutre), `.tools` (une étiquette par outil), `.eyebrow` (sur-titre d'une section), `.count` (nombre d'éléments en exposant d'un titre), `.items` et `.item` (élément à filet), `.checks`, `.code`, `.tabs`, `.field` et `.chip`, `.progress`. Dans `sections.css` : `.card` (carte de projet : `.card__visual` avec `.browser` et `.device`, puis `.card__body`).
 - **Règles** : un seul bouton principal par vue ; un statut a toujours un texte, jamais la couleur seule ; un lien externe ouvre un nouvel onglet et le dit aux lecteurs d'écran ; casse de phrase partout, sans capitales ; chaque section s'ouvre sur son nom dans le menu (sur-titre, qui nomme aussi la section pour les lecteurs d'écran), puis un titre dont la fin est en italique.
 - **Titres** : un seul `h1` (le nom et le rôle), un `h2` par section, `h3` pour un projet ou une sous-section, `h4` pour un élément de liste.
+
+## Thème clair et thème sombre
+
+- **Par défaut, le réglage de l'appareil** : le site s'affiche en clair ou en sombre selon `prefers-color-scheme`, et suit ce réglage s'il change pendant la visite, tant que le visiteur n'a rien choisi.
+- **Un bouton dans la barre**, avant « Me contacter » : un soleil ou une lune, et un libellé qui dit l'action (« Passer au thème clair », « Passer au thème sombre »). Dès 1024 px, seule l'icône se voit (le libellé reste lu par les lecteurs d'écran et s'affiche en infobulle) ; dans le menu mobile, le bouton porte son libellé. Le choix est gardé dans le navigateur (`localStorage`, clé `theme`) et vaut pour toutes les pages, journal compris (`src/ui/theme.js`).
+- **Pas d'éclair au chargement** : une ligne de script dans le `<head>` pose `data-theme` sur `<html>` avant le premier affichage ; elle est autorisée par son empreinte dans `vercel.json`, que `npm run verify` contrôle. Sans JavaScript, le site reste sombre et le bouton n'apparaît pas.
+- **Jetons** : le bloc `:root[data-theme="light"]` de `tokens.css` redéfinit les couleurs (deux colonnes du tableau ci-dessus) ; aucun autre fichier n'écrit de couleur.
+- **Deux ambres** : sur le fond clair, l'ambre vif ne tient pas 7:1 comme texte. `--accent` (texte, focus, pastilles, traits) y devient un ambre d'encre, `--accent-bright` garde l'ambre vif là où du texte foncé est posé dessus et pour la lumière du symbole. En sombre, c'est le même ambre.
+- **Symbole 3D** : il change de thème sans recharger la scène. Fond pris sur `--bg` ; en clair, étincelles et paquets tracés à l'encre (la lumière additive disparaîtrait sur un fond clair) et verre fumé au lieu de doré.
+- **Affiches du symbole** : une par thème et par matériau (`symbole-verre`, `symbole-metal`, suivies de `-clair` pour le thème clair) ; seule celle du thème affiché est téléchargée.
+- **Grain** : inversé sur le fond clair.
+- **Vérifié** : `npm run verify` passe axe et le contraste du texte à 7:1 sur toutes les pages dans les deux thèmes, à 390 et 1 440 px, puis clique le bouton : le thème et le libellé changent, et le choix tient sur une page du journal.
 
 ## Le hero 3D
 
@@ -141,8 +162,8 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 
 | Section | Contenu | Animation |
 | --- | --- | --- |
-| Barre | invite « yann@siaka:~/section$ » qui suit la section lue, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), langue, « Me contacter » plein à l'accent | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
-| Hero | nom, rôle, quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA), une phrase et le slogan, « Voir les projets », CV, GitHub, disponibilité, symbole 3D | chaque ligne monte à sa place en CSS, sans jamais être cachée ; symbole qui s'assemble |
+| Barre | invite « yann@siaka:~/section$ » qui suit la section lue, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), langue, thème, « Me contacter » plein à l'accent | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
+| Hero | nom, rôle, quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA), une phrase et le slogan, « Voir les projets », CV en français et en anglais (celui de la langue de la page d'abord), GitHub, disponibilité, symbole 3D | chaque ligne monte à sa place en CSS, sans jamais être cachée ; symbole qui s'assemble |
 | Bandeau | les étapes, du problème à la maintenance | défilement infini qui suit la vitesse du scroll |
 | Compétences | six couches, de l'analyse du besoin à la mise en ligne ; pour chacune : les outils d'abord, une phrase, trois puces, ce que l'IA y fait et ce que je vérifie, un extrait de code au plus ; l'introduction nomme les méthodes de travail | on parcourt les couches au défilement, une par hauteur d'écran ; sur grand écran, la pile et la progression restent à l'écran et s'allument sur la couche lue ; un clic sur la pile mène à sa couche |
 | Projets | six cartes : Precious, Glorious Hall, Lynx Eyes Basketball (en cours), EasyTravel, Easy Life (prototype, schéma, jalons), l'ERP de l'IUT (vidéo du prototype) | grand écran : section épinglée, chaque projet arrive par la droite pendant que le précédent bascule à gauche ; ailleurs, cartes empilées qui arrivent par la droite et repartent à gauche |
@@ -151,7 +172,7 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 | Méthode | sept étapes, du besoin à la maintenance, lues comme un historique Git (le design et le prototypage avant le développement) | graphe tracé au défilement |
 | Journal | « Ce que j'apprends, au jour le jour » : les trois dernières entrées (note courte lue en entier, article ou ressource) et le lien vers toutes ; absente, avec son lien du menu, tant qu'aucune note n'est publiée | blocs qui montent |
 | À propos | titre, phrase d'accroche avec mots d'accent, présentation | phrase éclairée mot par mot (du gris au blanc, lisible à plus de 7:1 à chaque instant) |
-| Contact | formulaire qui prépare un courriel, aperçu JSON, courriel direct, LinkedIn, GitHub, CV à télécharger | aperçu mis à jour à la saisie |
+| Contact | formulaire qui prépare un courriel, aperçu JSON, courriel direct, LinkedIn, GitHub, CV en français et en anglais | aperçu mis à jour à la saisie |
 | Pied de page | signature, horloges Montréal et Douala | une vague gonfle les lettres de la signature, en boucle, tant qu'elle est à l'écran ; à la souris, graisse et chasse suivent le curseur. Le nom tient sur une ou deux lignes selon la largeur, choisi une fois en rejouant la vague hors écran : l'animation ne le fait jamais changer de ligne (la page ne saute plus) |
 
 ## Journal
@@ -185,9 +206,15 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 | Easy Life | produit en construction | pas de lien public (dépôt privé ; le prototype est montré en vidéo) |
 | ERP de l'IUT de Douala | projet tutoré | [site](https://projet-tutore-front.vercel.app/) · [prototype Figma](https://www.figma.com/proto/7nfi85vIzlb9tWb1Ba9PSs?node-id=26-330&starting-point-node-id=8%3A2) · [interface](https://github.com/yannsiaka1/projet-tutore-front) · [API](https://github.com/yannsiaka1/projet-tutore-back) |
 
+## CV
+
+- **Deux versions** : `public/cv/yann-siaka-cv.pdf` (français) et `public/cv/yann-siaka-cv-en.pdf` (anglais), même mise en page et même contenu, une page au format Lettre, sans numéro de téléphone. Proposées dans le hero, dans Contact et dans le pied de page ; le nom donné au fichier téléchargé suit sa langue (`Yann-Siaka-CV-FR.pdf`, `Yann-Siaka-CV-EN.pdf`).
+- **Le texte** est dans `scripts/cv/contenu.mjs`, une entrée par langue, rubrique par rubrique. Après une modification, `npm run cv` refait les deux PDF : mise en page du CV d'origine, police Arimo (la famille de Liberation Sans) incluse dans le fichier, liens cliquables (courriel, GitHub, LinkedIn, sites des projets), PDF balisé pour les lecteurs d'écran. Si une version dépasse une page, le script s'arrête sans rien écrire et dit laquelle.
+- **Traduction** faite à la main, comme le site : les diplômes gardent leur intitulé d'origine à côté de leur équivalent anglais, et le DUT est expliqué (*two-year university diploma*).
+
 ## Accessibilité et performance
 
-- **Objectif WCAG 2.2 AA** : texte à 7:1 au moins, focus visible sur toute cible, navigation complète au clavier, lien d'évitement, cibles de 48 px, page lisible de 320 à 2 560 px de large sans défilement horizontal ; le nom de chaque lien contient son texte visible. `npm run verify` le vérifie avec axe sur toutes les pages, contraste du texte à 7:1 compris.
+- **Objectif WCAG 2.2 AA** : texte à 7:1 au moins, focus visible sur toute cible, navigation complète au clavier, lien d'évitement, cibles de 48 px, page lisible de 320 à 2 560 px de large sans défilement horizontal ; le nom de chaque lien contient son texte visible. `npm run verify` le vérifie avec axe sur toutes les pages, dans les deux thèmes, contraste du texte à 7:1 compris.
 - **Mouvement réduit** (réglage système, suivi aussi s'il change pendant la visite) : pas de défilement doux, contenu visible tout de suite, hero immobile, symbole immobile, projets empilés, vidéos, grain et signature à l'arrêt.
 - **Pause** : un bouton fige tout ce qui bouge seul (WCAG 2.2.2).
 - **Liens vers une section** (`/#contact`, onglets du journal, liens du CV) : la page s'ouvre directement sur la section, juste sous la barre, son contenu déjà affiché. Au démarrage, rien de ce qui est déjà à l'écran n'est masqué puis révélé.
@@ -195,7 +222,7 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 - **Projets** : épinglés seulement sur un écran d'au moins 1024 × 640 px où chaque carte tient en entier (mesuré au chargement et à chaque redimensionnement : c'est le cas sur les ordinateurs portables courants, jusqu'à une fenêtre de 1280 × 640) ; sinon les cartes s'empilent, et rien n'est jamais coupé. Aux flèches du clavier, un pas suffit pour passer à la carte suivante. La vidéo de l'ERP ne joue que visible, a son propre bouton lecture et pause, et ne se lance jamais seule avec « réduire les animations ».
 - **Compétences** : les six couches sont toutes dans la page, chacune avec son titre de niveau 3 ; la pile isométrique est décorative. Sur grand écran, elle reste à l'écran par une simple position collante, sans épinglage : rien n'est coupé, quelle que soit la hauteur de l'écran.
 - **Code** : les lignes trop longues passent à la ligne, aucune zone ne défile à l'horizontale.
-- **Sans WebGL 2** : l'affiche du symbole, une photo de la vraie scène en relief (`src/assets/symbole/`, refaite par `npm run symbole`), remplace la scène ; le reste du site fonctionne. Même repli sans accélération graphique (robots, outils de mesure, machines virtuelles), avec l'économiseur de données, ou si elle tourne trop lentement (moins de 22 images par seconde en moyenne, le pire à-coup mis de côté ; décision en deux secondes environ sur une carte lente) : elle s'arrête alors pour de bon, l'affiche revient tout de suite, et la mémoire de la carte graphique est rendue dès que la carte a fini son travail en retard, sans figer la page. Même chose si le navigateur lui retire sa carte graphique (contexte WebGL perdu). Personne ne voit plus un symbole plat.
+- **Sans WebGL 2** : l'affiche du symbole, une photo de la vraie scène en relief dans le thème affiché (`src/assets/symbole/`, refaite par `npm run symbole`), remplace la scène ; le reste du site fonctionne. Même repli sans accélération graphique (robots, outils de mesure, machines virtuelles), avec l'économiseur de données, ou si elle tourne trop lentement (moins de 22 images par seconde en moyenne, le pire à-coup mis de côté ; décision en deux secondes environ sur une carte lente) : elle s'arrête alors pour de bon, l'affiche revient tout de suite, et la mémoire de la carte graphique est rendue dès que la carte a fini son travail en retard, sans figer la page. Même chose si le navigateur lui retire sa carte graphique (contexte WebGL perdu). Personne ne voit plus un symbole plat.
 - **Mobile** : matériau métal à la place du verre réfractif (l'affiche aussi), résolution limitée, interactions au toucher. La scène se charge sans attendre de geste : le visiteur qui regarde le hero sans toucher l'écran la voit vivre.
 - **Vidéos des prototypes** : lecture automatique, muettes, dès qu'elles arrivent à l'écran, sur ordinateur comme sur mobile ; arrêt hors de l'écran. Si un téléphone refuse la lecture automatique (mode économie d'énergie, données limitées), la vidéo repart au premier toucher. Jamais de lecture automatique avec « réduire les animations » : le bouton de lecture reste là.
 - three.js (≈ 140 ko gzip) arrive après la page, quand le navigateur est libre, et seulement si une vraie carte graphique est là : le test (`src/core/gpu.js`) précède le téléchargement, les robots et les outils de mesure ne le paient pas.
@@ -209,7 +236,6 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 - **Glorious Hall** : remettre `glorioushall.com` (lien et barre de la maquette) quand le domaine principal sera rétabli.
 - **Prototype Figma de l'ERP** : le lien « Voir le prototype » ne s'ouvre pour les visiteurs que si le fichier est partagé en lecture à toute personne qui a le lien.
 - **Domaine** : en cas de nouveau domaine, changer la ligne de `site.config.js` ; adresses canoniques, versions FR et EN, plan du site, image de partage et flux suivent au build.
-- **CV en anglais** : à déposer dans `public/cv/` et à relier depuis la page anglaise, si souhaité.
 
 ## Déploiement
 

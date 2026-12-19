@@ -29,7 +29,7 @@
   <!-- journal:start --><link rel="alternate" type="application/atom+xml" title="Journal de Yann Siaka" vite-ignore href="../journal/feed.xml"><!-- journal:end -->
   <!-- JavaScript présent : les comportements interactifs s’activent (menu mobile, onglets). Ce script est le même
        sur toutes les pages : son empreinte est autorisée par la politique de sécurité (vercel.json), vérifiée par npm run verify. -->
-  <script>document.documentElement.classList.add('js')</script>
+  <script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
@@ -60,6 +60,7 @@
         <!-- journal:start --><li><a class="site-nav__link" href="#journal">Journal</a></li><!-- journal:end -->
         <li><a class="site-nav__link" href="#a-propos">About</a></li>
       </ul>
+      <button class="btn btn--secondary theme-toggle" id="themeToggle" type="button"><svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.23 3.23l1.06 1.06M11.71 11.71l1.06 1.06M3.23 12.77l1.06-1.06M11.71 4.29l1.06-1.06" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.75 10.1A5.9 5.9 0 0 1 5.9 2.25a5.9 5.9 0 1 0 7.85 7.85Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="theme-toggle__label">Switch to light theme</span></button>
       <a class="btn btn--primary site-nav__cta magnetic" href="#contact">Contact me</a>
     </nav>
   </div>
@@ -96,15 +97,20 @@
         <p class="hero__lede">From idea to launch, I build complete, custom web applications. <strong class="hero__motto">Your vision becomes my goal.</strong></p>
         <div class="hero__actions">
           <a class="btn btn--primary magnetic" href="#projets">See the projects</a>
-          <a class="btn btn--secondary magnetic" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV.pdf" type="application/pdf">Download my CV (French)<span class="sr-only">, PDF, 85&nbsp;KB</span></a>
+          <a class="btn btn--secondary magnetic" href="../cv/yann-siaka-cv-en.pdf" download="Yann-Siaka-CV-EN.pdf" type="application/pdf" hreflang="en">CV in English<span class="sr-only">, PDF, 31&nbsp;KB</span></a>
+          <a class="btn btn--secondary magnetic" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV-FR.pdf" type="application/pdf" hreflang="fr">CV in French<span class="sr-only">, PDF, 32&nbsp;KB</span></a>
           <a class="btn btn--secondary magnetic ext" href="https://github.com/yannsiaka1" target="_blank" rel="noopener">GitHub<span class="sr-only"> (new tab)</span></a>
         </div>
         <p class="status status--live hero__availability">I’m available for a job or a contract, in Canada or remotely, depending on your needs.</p>
       </div>
       <div class="hero__stage" id="heroStage">
-        <picture class="hero__fallback">
+        <picture class="hero__fallback hero__fallback--dark">
           <source media="(pointer: coarse), (max-width: 699.98px), (max-height: 699.98px)" srcset="../src/assets/symbole/symbole-metal.webp">
           <img src="../src/assets/symbole/symbole-verre.webp" width="1079" height="818" alt="" loading="lazy" decoding="async">
+        </picture>
+        <picture class="hero__fallback hero__fallback--light">
+          <source media="(pointer: coarse), (max-width: 699.98px), (max-height: 699.98px)" srcset="../src/assets/symbole/symbole-metal-clair.webp">
+          <img src="../src/assets/symbole/symbole-verre-clair.webp" width="1079" height="818" alt="" loading="lazy" decoding="async">
         </picture>
         <button class="hero__symbol" id="heroSymbol" type="button" aria-label="Show the next symbol" hidden></button>
         <div class="hero__controls" id="heroControls" data-vibrate>
@@ -877,7 +883,8 @@
               <button class="btn btn--secondary" type="button" data-copy="yannsiaka1@gmail.com" data-copy-source="contact-email" data-copy-feedback="contact-feedback">Copy address</button>
               <a class="btn btn--secondary ext" href="https://www.linkedin.com/in/yann-johan-siaka-siaka/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (new tab)</span></a>
               <a class="btn btn--secondary ext" href="https://github.com/yannsiaka1" target="_blank" rel="noopener">GitHub<span class="sr-only"> (new tab)</span></a>
-              <a class="btn btn--secondary" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV.pdf" type="application/pdf">Download my CV (French)<span class="sr-only">, PDF, 85&nbsp;KB</span></a>
+              <a class="btn btn--secondary" href="../cv/yann-siaka-cv-en.pdf" download="Yann-Siaka-CV-EN.pdf" type="application/pdf" hreflang="en">CV in English<span class="sr-only">, PDF, 31&nbsp;KB</span></a>
+              <a class="btn btn--secondary" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV-FR.pdf" type="application/pdf" hreflang="fr">CV in French<span class="sr-only">, PDF, 32&nbsp;KB</span></a>
             </div>
             <p class="contact__feedback" id="contact-feedback" role="status"></p>
           </div>
@@ -897,7 +904,8 @@
         <li><a class="link link--standalone ext" href="https://www.linkedin.com/in/yann-johan-siaka-siaka/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (new tab)</span></a></li>
         <li><a class="link link--standalone ext" href="https://github.com/yannsiaka1" target="_blank" rel="noopener">GitHub<span class="sr-only"> (new tab)</span></a></li>
         <li><a class="link link--standalone" href="mailto:yannsiaka1@gmail.com">Email</a></li>
-        <li><a class="link link--standalone" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV.pdf" type="application/pdf">CV (French, PDF)<span class="sr-only">, 85&nbsp;KB</span></a></li>
+        <li><a class="link link--standalone" href="../cv/yann-siaka-cv-en.pdf" download="Yann-Siaka-CV-EN.pdf" type="application/pdf" hreflang="en">CV in English<span class="sr-only">, PDF, 31&nbsp;KB</span></a></li>
+        <li><a class="link link--standalone" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV-FR.pdf" type="application/pdf" hreflang="fr">CV in French<span class="sr-only">, PDF, 32&nbsp;KB</span></a></li>
         <li><a class="link link--standalone" href="../" hreflang="fr" lang="fr">Version française</a></li>
         <li><a class="link link--standalone" href="#accueil">Back to top</a></li>
       </ul>

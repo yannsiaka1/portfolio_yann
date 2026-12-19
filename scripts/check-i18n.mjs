@@ -19,7 +19,9 @@ function structure(file) {
   for (const m of html.matchAll(/<([a-zA-Z][\w-]*)(\s[^>]*)?>/g)) {
     const attrs = new Map();
     for (const a of (m[2] || '').matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) attrs.set(a[1], a[2] ?? '');
-    const kept = KEEP.filter((k) => attrs.has(k)).map((k) => `${k}="${attrs.get(k)}"`);
+    // le nom proposé au téléchargement suit la langue du fichier (CV en français ou en anglais) : sa présence compte,
+    // pas sa valeur
+    const kept = KEEP.filter((k) => attrs.has(k)).map((k) => (k === 'download' ? k : `${k}="${attrs.get(k)}"`));
     tags.push({ sig: [m[1].toLowerCase(), ...kept].join(' '), line: html.slice(0, m.index).split('\n').length });
   }
   return tags;

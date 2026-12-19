@@ -12,9 +12,9 @@
 // La boîte .hero__stage (CSS) décide où se pose le symbole ; le canvas couvre tout le hero.
 // Les couleurs et l'espacement viennent des jetons de src/styles/tokens.css.
 import * as THREE from 'three';
-import { coarse, motionQuery, reduced, clamp, token, tokenPx, LIGHT_SCENE } from '../core/env.js';
+import { coarse, motionQuery, reduced, clamp, root, token, tokenPx, LIGHT_SCENE } from '../core/env.js';
 import { GL_ATTRS, isSoftwareGl } from '../core/gpu.js';
-import { state, signalGlReady, EVT_INTRO, EVT_PAUSE } from '../core/state.js';
+import { state, signalGlReady, EVT_INTRO, EVT_PAUSE, EVT_THEME } from '../core/state.js';
 import { scramble } from '../core/text.js';
 import { FORMS, POOL, TRACE_DEFS, ZTR, V } from './formations.js';
 import { TAU, easeInOutCubic, easeOutCubic, roundedBox, resample, dotTexture } from './helpers.js';
@@ -103,11 +103,15 @@ function start() {
   const { signal } = teardown;
 
   // pas de valeur de repli : un jeton renommé doit se voir, pas retomber sur une ancienne couleur
+  // le fond suit le thème (applyTheme, plus bas) ; l'ambre vif des lumières et de la lueur reste le même dans les deux
   const BG = new THREE.Color(token('--bg'));
-  const ACCENT = new THREE.Color(token('--accent'));
+  const ACCENT = new THREE.Color(token('--accent-bright'));
 
   // verre réfractif sur ordinateur, métal poli (plus léger) au toucher et sur petit écran : même règle que l'affiche
   const hq = !window.matchMedia(LIGHT_SCENE).matches;
+  // teinte du verre : ambrée sur le fond sombre ; sur le fond clair, le verre ne montrerait que du blanc, il se fume
+  // (lumière absorbée sur une courte distance) pour garder son relief
+  const GLASS_TINT = { dark: new THREE.Color(0xffd7a0), darkDistance: 3.2, light: new THREE.Color(0x2b241b), lightDistance: 0.55 };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(BG, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -158,8 +162,8 @@ function start() {
         iridescenceIOR: 1.32,
         iridescenceThicknessRange: [140, 520],
         envMapIntensity: 1.5,
-        attenuationColor: new THREE.Color(0xffd7a0),
-        attenuationDistance: 3.2,
+        attenuationColor: GLASS_TINT.dark.clone(),
+        attenuationDistance: GLASS_TINT.darkDistance,
         emissive: ACCENT.clone(),
         emissiveIntensity: 0,
       })
@@ -249,6 +253,32 @@ function start() {
   pkPoints.renderOrder = 6;
   traceGroup.add(pkPoints);
   const packets = Array.from({ length: PK }, () => ({ alive: false, tr: 0, s: 0, speed: 0 }));
+
+  // Thème clair ou sombre : le fond de la scène suit la page. Les éclairs et les paquets s'ajoutent à la lumière du
+  // fond (mélange additif) : visibles sur le sombre, ils disparaîtraient sur le clair, où ils deviennent opaques, à
+  // l'ambre profond du texte (--accent). Le verre se fume sur le clair (GLASS_TINT). Aucun matériau n'est recompilé :
+  // le mélange et la teinte se lisent à chaque image.
+  const INK = new THREE.Color();
+  function applyTheme() {
+    const light = root.dataset.theme === 'light';
+    BG.set(token('--bg'));
+    renderer.setClearColor(BG, 1);
+    INK.set(token('--accent'));
+    const blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    bolts.forEach((b, i) => {
+      b.mat.blending = blending;
+      b.mat.color.set(light ? INK : i % 2 ? ACCENT : 0xfff3dc);
+    });
+    pkMat.blending = blending;
+    pkMat.color.set(light ? INK : ACCENT);
+    if (hq) {
+      panels.forEach((P) => {
+        P.mat.attenuationColor.copy(light ? GLASS_TINT.light : GLASS_TINT.dark);
+        P.mat.attenuationDistance = light ? GLASS_TINT.lightDistance : GLASS_TINT.darkDistance;
+      });
+    }
+    st.dirty = true;
+  }
 
   /* ---------- état ---------- */
   const st = {
@@ -601,6 +631,8 @@ function start() {
     st.dirty = true;
   };
   window.addEventListener(EVT_PAUSE, refreshStill, { signal });
+  window.addEventListener(EVT_THEME, applyTheme, { signal });
+  applyTheme(); // thème de l'arrivée : en clair, les éclairs sont opaques dès le départ
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', refreshStill, { signal });
   else motionQuery.addListener(refreshStill);
 

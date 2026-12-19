@@ -2,6 +2,7 @@
 //
 //   src/assets/symbole/symbole-verre.webp   affiche du hero sur ordinateur (verre réfractif)
 //   src/assets/symbole/symbole-metal.webp   affiche au toucher et sur petit écran (métal poli, celui des téléphones)
+//   src/assets/symbole/symbole-*-clair.webp les deux mêmes, photographiées dans le thème clair
 //   scripts/og/symbole.png                   le symbole seul, repris par l'image de partage
 //   public/og/yann-siaka-3d.png              l'image de partage (LinkedIn, messageries), mise en page par
 //                                            scripts/og/og-image.html
@@ -16,7 +17,8 @@
 // La scène refuse le rendu par le processeur (src/core/gpu.js). Ce script lève ce refus dans la copie servie à son
 // propre navigateur, et seulement là : Chrome dessine alors la vraie scène sans carte graphique, lentement mais
 // fidèlement, dans la pose fixe que voit un visiteur qui demande moins d'animations. Le reste de la page est masqué
-// pendant la photo. Rien n'est écrit dans dist/ ; les quatre images ne le sont qu'une fois toutes réussies.
+// pendant la photo. Chaque thème a ses affiches : la scène prend la couleur du fond, et le verre laisse voir ce qui
+// est derrière lui. Rien n'est écrit dans dist/ ; les six images ne le sont qu'une fois toutes réussies.
 //
 // À refaire quand le symbole change : npm run build, npm run symbole, puis npm run build de nouveau.
 // Chrome requis, comme pour npm run verify (CHROME_PATH=/chemin/vers/chrome pour en désigner un).
@@ -107,8 +109,9 @@ const isReady = (page) => page.evaluate(() => document.documentElement.classList
 
 /** Photographie la scène : renvoie la page (PNG en base64) et la boîte où la scène pose le symbole (le bouton
  *  invisible posé dessus), en pixels de la photo. */
-async function shoot(touch) {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: SCALE, reducedMotion: 'reduce', hasTouch: touch, isMobile: touch });
+async function shoot(touch, scheme) {
+  // le thème suit le réglage de l'appareil quand le visiteur n'a rien choisi : colorScheme le donne à la page
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: SCALE, reducedMotion: 'reduce', hasTouch: touch, isMobile: touch, colorScheme: scheme });
   try {
     await context.route('**/assets/*.js', async (route) => {
       const response = await route.fetch();
@@ -130,6 +133,7 @@ async function shoot(touch) {
     });
     if (REFUSALS.some(([from]) => !lifted.has(from))) throw new CaptureError('les refus du rendu logiciel ont changé dans le build : adapter REFUSALS');
     if (!(await isReady(page))) throw new CaptureError('la scène 3D ne s’est pas lancée dans le navigateur de capture');
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== scheme) throw new CaptureError(`la page ne s’est pas ouverte dans le thème ${scheme}`);
     await page.waitForTimeout(4000); // la pose fixe est atteinte
     const sym = await page.evaluate((scale) => {
       const r = document.getElementById('heroSymbol').getBoundingClientRect();
@@ -222,13 +226,17 @@ const symbolPng = join(OG, 'symbole.png');
 const previous = existsSync(symbolPng) ? readFileSync(symbolPng) : null;
 let done = false;
 try {
-  for (const [name, touch] of [['verre', false], ['metal', true]]) {
-    const { shot, sym } = await shoot(touch);
-    const out = await crop(shot, sym);
-    if (out.error) throw new CaptureError(`symbole-${name} : ${out.error}`);
-    files.set(join(POSTERS, `symbole-${name}.webp`), decode(out.webp));
-    if (name === 'verre') files.set(symbolPng, decode(out.png));
-    console.log(`✓ symbole-${name}.webp : ${out.box.w} × ${out.box.h} px, ${Math.round(decode(out.webp).length / 1024)} ko ; le symbole tient dans ${Math.round(out.reach * 100)} % de l’ellipse`);
+  for (const [scheme, suffix] of [['dark', ''], ['light', '-clair']]) {
+    for (const [material, touch] of [['verre', false], ['metal', true]]) {
+      const name = `symbole-${material}${suffix}`;
+      const { shot, sym } = await shoot(touch, scheme);
+      const out = await crop(shot, sym);
+      if (out.error) throw new CaptureError(`${name} : ${out.error}`);
+      files.set(join(POSTERS, `${name}.webp`), decode(out.webp));
+      // l'image de partage reste sombre, comme sa mise en page
+      if (name === 'symbole-verre') files.set(symbolPng, decode(out.png));
+      console.log(`✓ ${name}.webp : ${out.box.w} × ${out.box.h} px, ${Math.round(decode(out.webp).length / 1024)} ko ; le symbole tient dans ${Math.round(out.reach * 100)} % de l’ellipse`);
+    }
   }
   // l'image de partage, mise en page par scripts/og/og-image.html autour du nouveau symbole (écrit un instant pour
   // la mise en page, et remis tel quel si la suite échoue)
