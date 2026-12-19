@@ -28,7 +28,7 @@ import { build } from 'vite';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const DRAFTS = join(ROOT, 'node_modules', '.verify', 'dist-brouillons'); // ignoré par Git avec node_modules
-const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920, 2560];
+const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440, 1920, 2560];
 const TARGET = 48; // px : hauteur minimale d'une cible (règle du projet, tokens.css --target)
 const require = createRequire(import.meta.url);
 
@@ -269,11 +269,36 @@ try {
       if (r.headerH > r.headerMin + 1) problems.push(`${path} à ${w} px : la barre passe sur deux lignes`);
       if (r.overlap) problems.push(`${path} à ${w} px : les onglets centrés chevauchent l’invite ou les boutons`);
       r.small.forEach((s) => problems.push(`${path} à ${w} px : cible trop petite, ${s}`));
+      // sur téléphone, menu ouvert (« Fermer » est plus large que « Menu ») et invite au chemin le plus long : la barre
+      // tient sur une ligne, sans déborder, et aucun de ses boutons ne rétrécit sous 48 px
+      if (w < 1024) {
+        const tight = await page.evaluate(async (target) => {
+          const header = document.querySelector('.site-header__inner');
+          if (!header) return null; // page sans barre (404)
+          const longest = [...document.querySelectorAll('[data-path]')].sort((a, b) => b.dataset.path.length - a.dataset.path.length)[0];
+          if (longest) {
+            window.scrollTo(0, longest.getBoundingClientRect().top + window.scrollY + 40);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+          }
+          const toggle = document.querySelector('.menu-toggle');
+          const open = toggle && toggle.offsetParent;
+          if (open) toggle.click();
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const narrow = [...header.querySelectorAll('.btn')]
+            .filter((el) => el.offsetParent && el.getBoundingClientRect().width < target - 0.5)
+            .map((el) => `${el.classList[el.classList.length - 1]} (${Math.round(el.getBoundingClientRect().width)} px de large)`);
+          const result = { narrow, out: header.scrollWidth - header.clientWidth, h: header.getBoundingClientRect().height, min: parseFloat(getComputedStyle(header).minHeight) };
+          if (open) toggle.click();
+          return result;
+        }, TARGET);
+        tight?.narrow.forEach((s) => problems.push(`${path} à ${w} px, menu ouvert : bouton de la barre trop étroit, ${s}`));
+        if (tight && (tight.out > 0 || tight.h > tight.min + 1)) problems.push(`${path} à ${w} px, menu ouvert : la barre déborde ou passe sur deux lignes`);
+      }
       await page.close();
     }
   }
   if (problems.length) fail('mise en page', [...new Set(problems)]);
-  ok(`aucun défilement horizontal de ${WIDTHS[0]} à ${WIDTHS.at(-1)} px ni en paysage, barre sur une ligne, cibles d’au moins ${TARGET} px`);
+  ok(`aucun défilement horizontal de ${WIDTHS[0]} à ${WIDTHS.at(-1)} px ni en paysage, barre sur une ligne (menu ouvert compris), cibles d’au moins ${TARGET} px`);
 
   // c) accessibilité : axe, règles WCAG 2.2 AA, sur téléphone et sur ordinateur, animations réduites (états finaux),
   //    dans les deux thèmes (le thème suit le réglage de l'appareil quand le visiteur n'a rien choisi)

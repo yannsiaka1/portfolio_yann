@@ -48,7 +48,7 @@
   color: var(--text-2);
 }
 
-/* sur les écrans les plus étroits, le chemin se coupe (« ~/compét…$ ») plutôt que de faire passer la barre sur deux
+/* sur les écrans les plus étroits, le chemin se coupe (« ~/competen…$ ») plutôt que de faire passer la barre sur deux
    lignes : il est le seul à rétrécir, le reste de l'invite et les boutons gardent leur taille */
 .prompt {
   min-width: 0;
@@ -99,6 +99,12 @@
    Menu) à droite. */
 .lang-switch {
   margin-left: auto;
+}
+
+/* les boutons de la barre gardent leur taille (48 px au moins) : seul le chemin de l'invite rétrécit */
+.site-header .lang-switch,
+.site-header .menu-toggle {
+  flex: none;
 }
 
 .lang-switch__icon {
@@ -167,6 +173,11 @@
     --nav-link-pad: 0px;
   }
 
+  /* les onglets sortis du flux, « Me contacter » suit le bouton de thème à l'écart ordinaire de la barre
+     (« .site-nav » devant : la règle de base, plus bas, passerait après) */
+  .site-nav .site-nav__cta {
+    margin-left: 0;
+  }
 }
 
 /* de 1280 à 1440 px, onglets un peu resserrés : le groupe de droite (langue, thème, contact) tient à côté d'eux */
