@@ -2,8 +2,9 @@
 // le choix retenu du visiteur s'il en a fait un, sinon le réglage de son appareil. Ce module retient le choix
 // (localStorage, clé « theme »), suit l'appareil tant que le visiteur n'a rien choisi, et suit le choix fait dans un
 // autre onglet. L'attribut data-theme est la seule source : quoi qu'il le change (ce bouton, l'appareil, un autre
-// onglet, ou la page qui affiche le site dans un cadre), le bouton de la barre, la couleur de la barre du navigateur et
-// la scène 3D (EVT_THEME, sans rechargement) le suivent.
+// onglet, ou un outil d'aperçu qui affiche une copie du site dans un cadre, hors de Vercel ; en ligne,
+// frame-ancestors 'none' interdit tout cadre), le bouton de la barre, la couleur de la barre du navigateur et la scène
+// 3D (EVT_THEME, sans rechargement) le suivent.
 import { $, root, token } from '../core/env.js';
 import { t } from '../core/i18n.js';
 import { EVT_THEME } from '../core/state.js';

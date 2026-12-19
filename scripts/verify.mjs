@@ -353,7 +353,8 @@ try {
     });
     await page.click('#themeToggle');
     const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, label: document.getElementById('themeToggle').textContent.trim() }));
-    // thème posé de l'extérieur (une page qui affiche le site dans un cadre) : le bouton suit l'attribut
+    // thème posé de l'extérieur (un outil d'aperçu qui affiche une copie du site dans un cadre hors de
+    // Vercel) : le bouton suit l'attribut
     const outside = await page.evaluate(async () => {
       document.documentElement.dataset.theme = 'dark';
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -364,7 +365,7 @@ try {
     await page.goto(origin + (pages.includes('/journal/') ? '/journal/' : '/en/'), { waitUntil: 'networkidle' });
     const kept = await page.evaluate(() => document.documentElement.dataset.theme);
     await context.close();
-    if (Math.abs(w - h) > 0.5) problems.push(`bouton de thème de ${Math.round(w)} × ${Math.round(h)} px à 1 440 px de large, au lieu d’un carré`);
+    if (Math.abs(w - 48) > 0.5 || Math.abs(h - 48) > 0.5) problems.push(`bouton de thème de ${Math.round(w)} × ${Math.round(h)} px à 1 440 px de large, au lieu d’un carré de 48 px`);
     if (before !== 'dark') problems.push(`thème de départ « ${before} » au lieu de celui de l’appareil (sombre)`);
     if (after.theme !== 'light') problems.push('le bouton de thème ne passe pas au thème clair');
     if (!/sombre|dark/i.test(after.label)) problems.push(`libellé du bouton après le clic : « ${after.label} » (attendu : passer au thème sombre)`);

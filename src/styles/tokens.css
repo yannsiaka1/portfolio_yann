@@ -21,7 +21,7 @@
   --accent-glow: rgb(242 177 58 / 0.22); /* halo de la couche active et du commit allumé */
   --on-accent: #17130a; /* texte sur l'accent : 9,8:1 */
   --live: #7cc48e; /* pastille « en ligne », « obtenu », « disponible » : 9,1:1 */
-  --neutral: #8a867e; /* pastille neutre, puces de liste : 5,2:1 */
+  --neutral: #8a867e; /* pastille neutre (un élément graphique, pas du texte) : 5,2:1 */
   --danger: #ff8a73; /* erreurs de saisie : 8,2:1 sur le fond, 7,6:1 sur --surface */
   --surface-2: #201f1c; /* fond des visuels de projet, sous les captures */
 
