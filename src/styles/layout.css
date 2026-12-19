@@ -48,6 +48,23 @@
   color: var(--text-2);
 }
 
+/* sur les écrans les plus étroits, le chemin se coupe (« ~/competen…$ ») plutôt que de faire passer la barre sur deux
+   lignes : il est le seul à rétrécir, le reste de l'invite et les boutons gardent leur taille */
+.prompt {
+  min-width: 0;
+}
+
+.prompt > * {
+  flex: none;
+}
+
+.prompt > .prompt__path {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .prompt__path {
   color: var(--accent);
 }
@@ -82,6 +99,12 @@
    Menu) à droite. */
 .lang-switch {
   margin-left: auto;
+}
+
+/* les boutons de la barre gardent leur taille (48 px au moins) : seul le chemin de l'invite rétrécit */
+.site-header .lang-switch,
+.site-header .menu-toggle {
+  flex: none;
 }
 
 .lang-switch__icon {
@@ -150,8 +173,9 @@
     --nav-link-pad: 0px;
   }
 
-  /* les onglets sortis du flux, le bouton de thème suit celui de langue à l'écart ordinaire de la barre */
-  .site-nav .theme-toggle {
+  /* les onglets sortis du flux, « Me contacter » suit le bouton de thème à l'écart ordinaire de la barre
+     (« .site-nav » devant : la règle de base, plus bas, passerait après) */
+  .site-nav .site-nav__cta {
     margin-left: 0;
   }
 }
@@ -163,17 +187,23 @@
   }
 }
 
-/* Mobile : les deux boutons se resserrent ; dans une section (chemin plus long), l'invite se raccourcit :
-   « yann:~/section$ » sous 480 px, « ~/section$ » sous 400 px. À l'accueil, « yann@siaka:~$ » reste entier
-   jusqu'à 336 px ; en dessous, « yann:~$ » et le globe seul. */
+/* Mobile : la barre ne passe jamais à la ligne (avec JavaScript ; sans, la navigation s'affiche dessous). Écarts
+   resserrés à 8 px, boutons de langue et Menu resserrés, à côté du carré du bouton de thème. Dans une section (chemin
+   plus long), l'invite se raccourcit : « yann:~/section$ » sous 480 px, « ~/section$ » sous 432 px ; sous 375 px, le
+   chemin le plus long se coupe (« ~/competen…$ »). À l'accueil, « yann@siaka:~$ » reste entier jusqu'à 375 px ; en
+   dessous, « yann:~$ », et sous 336 px le globe seul, dans un carré. */
 @media (max-width: 63.99rem) {
-  .site-header .lang-switch,
-  .site-header .menu-toggle {
-    padding-inline: var(--space-2);
+  .js .site-header__inner {
+    flex-wrap: nowrap;
   }
 
-  .lang-switch + .menu-toggle {
-    margin-left: calc(var(--space-1) - var(--space-2));
+  .site-header__inner {
+    column-gap: var(--space-1);
+  }
+
+  .site-header .lang-switch,
+  .site-header .menu-toggle {
+    padding-inline: var(--space-1);
   }
 }
 
@@ -183,17 +213,27 @@
   }
 }
 
-@media (max-width: 24.99rem) {
+@media (max-width: 26.99rem) {
   .prompt.is-deep .prompt__user,
   .prompt.is-deep .prompt__host + .prompt__sep {
     display: none;
   }
 }
 
+@media (max-width: 23.43rem) {
+  .prompt__host {
+    display: none;
+  }
+}
+
 @media (max-width: 20.99rem) {
-  .prompt__host,
   .lang-switch__short {
     display: none;
+  }
+
+  .site-header .lang-switch {
+    width: var(--target);
+    padding-inline: 0;
   }
 }
 
@@ -260,10 +300,27 @@
   margin-left: var(--space-2);
 }
 
-/* Bouton de thème (src/ui/theme.js), juste avant « Me contacter » : icône seule dans la barre, icône et libellé dans le
-   menu mobile. Il montre le thème vers lequel il mène, comme son libellé : le soleil en sombre, la lune en clair. */
-.theme-toggle {
-  margin-left: var(--space-2);
+/* Bouton de thème (src/ui/theme.js) : toujours dans la barre, juste après le bouton de langue, sur mobile comme sur
+   ordinateur, pour changer de thème à tout moment sans ouvrir le menu. Un carré de 48 px, icône seule ; le libellé
+   (« Passer au thème clair ») reste lu par les lecteurs d'écran et s'affiche en infobulle. L'icône montre le thème
+   vers lequel il mène, comme son libellé : le soleil en sombre, la lune en clair. « .site-header » devant : sans lui,
+   le padding de .btn, importé après layout.css, l'emporterait et le bouton ferait 50 px de large. */
+.site-header .theme-toggle {
+  flex: none;
+  width: var(--target);
+  padding-inline: 0;
+}
+
+.theme-toggle__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* sans JavaScript, il ne pourrait rien changer : absent. Avec, il est là dès le premier affichage (la classe js est
@@ -284,29 +341,7 @@ html:not(.js) .theme-toggle {
   display: none;
 }
 
-/* dès 1024 px, carré de 48 px, icône seule. « .site-nav » devant : sans lui, le padding de .btn, importé après
-   layout.css, l'emporterait et le bouton ferait 50 px de large. */
-@media (min-width: 64rem) {
-  .site-nav .theme-toggle {
-    flex: none;
-    width: var(--target);
-    padding-inline: 0;
-  }
-
-  .theme-toggle__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-}
-
-/* la navigation : ses onglets, puis le bouton, sur une ligne */
+/* la navigation : ses onglets, puis « Me contacter », sur une ligne */
 @media (min-width: 64rem) {
   .site-nav {
     display: flex;
@@ -363,14 +398,9 @@ html:not(.js) .theme-toggle {
     color: var(--accent);
   }
 
-  .js .site-nav__cta,
-  .js .theme-toggle {
+  .js .site-nav__cta {
     width: 100%;
     margin: var(--space-3) 0 0;
-  }
-
-  .js .theme-toggle + .site-nav__cta {
-    margin-top: var(--space-2);
   }
 }
 

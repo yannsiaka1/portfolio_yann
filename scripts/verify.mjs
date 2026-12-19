@@ -28,7 +28,7 @@ import { build } from 'vite';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const DRAFTS = join(ROOT, 'node_modules', '.verify', 'dist-brouillons'); // ignoré par Git avec node_modules
-const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920, 2560];
+const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440, 1920, 2560];
 const TARGET = 48; // px : hauteur minimale d'une cible (règle du projet, tokens.css --target)
 const require = createRequire(import.meta.url);
 
@@ -269,11 +269,42 @@ try {
       if (r.headerH > r.headerMin + 1) problems.push(`${path} à ${w} px : la barre passe sur deux lignes`);
       if (r.overlap) problems.push(`${path} à ${w} px : les onglets centrés chevauchent l’invite ou les boutons`);
       r.small.forEach((s) => problems.push(`${path} à ${w} px : cible trop petite, ${s}`));
+      // sur téléphone, menu ouvert (« Fermer » est plus large que « Menu »), en haut de page (invite entière de
+      // l'accueil, dont seul « ~ » peut rétrécir) puis sur le chemin le plus long (qui se coupe) : la barre tient sans
+      // déborder, l'invite ne passe pas sous les boutons, et aucun bouton ne rétrécit sous 48 px
+      if (w < 1024) {
+        const tight = await page.evaluate(async (target) => {
+          const header = document.querySelector('.site-header__inner');
+          if (!header) return null; // page sans barre (404)
+          const toggle = document.querySelector('.menu-toggle');
+          const prompt = document.querySelector('.prompt');
+          const longest = [...document.querySelectorAll('[data-path]')].sort((a, b) => b.dataset.path.length - a.dataset.path.length)[0];
+          const found = [];
+          for (const where of ['haut de page', 'chemin le plus long']) {
+            if (where === 'chemin le plus long') {
+              if (!longest) break;
+              window.scrollTo(0, longest.getBoundingClientRect().top + window.scrollY + 40);
+            } else window.scrollTo(0, 0);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            const open = toggle && toggle.offsetParent;
+            if (open) toggle.click();
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            [...header.querySelectorAll('.btn')]
+              .filter((el) => el.offsetParent && el.getBoundingClientRect().width < target - 0.5)
+              .forEach((el) => found.push(`${where} : bouton trop étroit, ${el.classList[el.classList.length - 1]} (${Math.round(el.getBoundingClientRect().width)} px de large)`));
+            if (prompt && prompt.scrollWidth > prompt.clientWidth + 0.5) found.push(`${where} : l’invite passe sous les boutons (${prompt.scrollWidth - prompt.clientWidth} px)`);
+            if (header.scrollWidth > header.clientWidth || header.getBoundingClientRect().height > parseFloat(getComputedStyle(header).minHeight) + 1) found.push(`${where} : la barre déborde ou passe sur deux lignes`);
+            if (open) toggle.click();
+          }
+          return found;
+        }, TARGET);
+        (tight || []).forEach((s) => problems.push(`${path} à ${w} px, menu ouvert, ${s}`));
+      }
       await page.close();
     }
   }
   if (problems.length) fail('mise en page', [...new Set(problems)]);
-  ok(`aucun défilement horizontal de ${WIDTHS[0]} à ${WIDTHS.at(-1)} px ni en paysage, barre sur une ligne, cibles d’au moins ${TARGET} px`);
+  ok(`aucun défilement horizontal de ${WIDTHS[0]} à ${WIDTHS.at(-1)} px ni en paysage, barre sur une ligne (menu ouvert compris), cibles d’au moins ${TARGET} px`);
 
   // c) accessibilité : axe, règles WCAG 2.2 AA, sur téléphone et sur ordinateur, animations réduites (états finaux),
   //    dans les deux thèmes (le thème suit le réglage de l'appareil quand le visiteur n'a rien choisi)
@@ -340,7 +371,8 @@ try {
   if (problems.length) fail('liens vers une section', problems);
   ok('un lien vers une section ouvre la page sur elle, à la souris et au doigt, depuis le journal comme depuis l’extérieur');
 
-  // e) bouton de thème : il change le thème, le retient d'une page à l'autre, et prime sur le réglage de l'appareil
+  // e) bouton de thème : dans la barre à toutes les largeurs ; il change le thème, le retient d'une page à l'autre, et
+  //    prime sur le réglage de l'appareil
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
     const page = await context.newPage();
@@ -372,8 +404,27 @@ try {
     if (!/clair|light/i.test(outside)) problems.push(`libellé du bouton quand le thème change de l’extérieur : « ${outside} » (attendu : passer au thème clair)`);
     if (kept !== 'light') problems.push('le thème choisi n’est pas retenu sur la page suivante');
   }
+  // sur téléphone aussi, le bouton est dans la barre, à côté de celui de langue : un carré de 48 px, qui change le
+  // thème sans ouvrir le menu
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(origin + '/', { waitUntil: 'networkidle' });
+    const r = await page.evaluate(() => {
+      const button = document.getElementById('themeToggle');
+      const box = button.getBoundingClientRect();
+      const bar = document.querySelector('.site-header__inner').getBoundingClientRect();
+      return { inMenu: !!button.closest('.site-nav'), w: box.width, h: box.height, inBar: box.width > 0 && box.top >= bar.top - 0.5 && box.bottom <= bar.bottom + 0.5 };
+    });
+    await page.tap('#themeToggle');
+    const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, open: document.querySelector('.site-header').classList.contains('is-open') }));
+    await context.close();
+    if (r.inMenu || !r.inBar) problems.push('sur téléphone, le bouton de thème n’est pas dans la barre : il ne doit pas falloir ouvrir le menu');
+    if (Math.abs(r.w - 48) > 0.5 || Math.abs(r.h - 48) > 0.5) problems.push(`bouton de thème de ${Math.round(r.w)} × ${Math.round(r.h)} px sur téléphone, au lieu d’un carré de 48 px`);
+    if (after.theme !== 'light' || after.open) problems.push('sur téléphone, le bouton de thème ne change pas le thème directement depuis la barre');
+  }
   if (problems.length) fail('bouton de thème', problems);
-  ok('le bouton de thème change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
+  ok('le bouton de thème, dans la barre sur ordinateur comme sur téléphone, change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
 } finally {
   await browser.close();
   server.close();
