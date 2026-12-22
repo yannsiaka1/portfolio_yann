@@ -2,8 +2,8 @@
 //
 //   1. construction        le site se construit, avec et sans les brouillons du journal
 //   2. deux langues        index.html et en/index.html gardent la même structure (scripts/check-i18n.mjs)
-//   3. demande de projet   le formulaire propose exactement les réponses que la fonction d'envoi accepte, et cette
-//                          fonction passe ses tests (npm test)
+//   3. demande et avis     le formulaire propose exactement les réponses que la fonction d'envoi accepte ; cette
+//                          fonction et la section Avis passent leurs essais (npm test)
 //   4. référencement       chaque page a sa langue, son titre, sa description, son adresse canonique et un seul h1 ;
 //                          plan du site et robots.txt présents, aucun brouillon dans le plan, aucune adresse oubliée
 //   5. liens               chaque lien et chaque fichier visé par une page existe, chaque logo appelé existe
@@ -75,8 +75,8 @@ try {
   fail('les pages française et anglaise n’ont plus la même structure', [String(err.stdout || err.message).trim()]);
 }
 
-/* ---------- 3. demande de projet ---------- */
-title('Demande de projet');
+/* ---------- 3. demande de projet et avis ---------- */
+title('Demande de projet et avis');
 {
   const problems = [];
   for (const f of ['index.html', 'en/index.html']) {
@@ -92,11 +92,11 @@ title('Demande de projet');
   }
   if (problems.length) fail('le formulaire et la fonction d’envoi ne parlent plus des mêmes réponses', problems);
   try {
-    execFileSync(process.execPath, ['--test', 'tests/demande.test.js'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+    execFileSync(process.execPath, ['--test', 'tests/demande.test.js', 'tests/avis.test.js'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
   } catch (err) {
-    fail('la fonction d’envoi (api/demande.js) ne passe plus ses tests : lancer npm test', String(err.stdout || err.message).split('\n').filter((l) => /^\s*(not ok|✖)/.test(l)));
+    fail('des essais échouent : lancer npm test', String(err.stdout || err.message).split('\n').filter((l) => /^\s*(not ok|✖)/.test(l)));
   }
-  ok('le formulaire et la fonction d’envoi acceptent les mêmes réponses ; la fonction passe ses tests');
+  ok('le formulaire et la fonction d’envoi acceptent les mêmes réponses ; la fonction et les avis passent leurs essais');
 }
 
 /* ---------- 4. référencement ---------- */
