@@ -41,7 +41,7 @@
   --tint-erp: rgb(26 92 220 / 0.2);
 
   /* ---------- typographie ---------- */
-  --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Archivo Variable", "Archivo", "Archivo Repli", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* l'italique des mots d'accent, repris de la première version : titres, phrase d'accroche, nom du hero */
   --font-accent: "Newsreader Variable", "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
