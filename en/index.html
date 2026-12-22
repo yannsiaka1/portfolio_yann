@@ -23,8 +23,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Yann Siaka, full-stack developer in Montréal. Your vision becomes my goal.">
   <meta name="twitter:card" content="summary_large_image">
-  <!-- Fiche structurée pour les moteurs de recherche (schema.org) : qui je suis, où, et mes profils publics. -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Yann Siaka", "alternateName": "Yann Johan Siaka Siaka", "jobTitle": "Full-stack developer", "url": "__SITE_URL__/en/", "address": {"@type": "PostalAddress", "addressLocality": "Montréal", "addressRegion": "QC", "addressCountry": "CA"}, "knowsLanguage": ["fr", "en"], "knowsAbout": ["PHP", "Laravel", "JavaScript", "TypeScript", "React", "Python", "PostgreSQL", "Docker", "Figma", "UML"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "IUT de Douala, Université de Douala"}, "sameAs": ["https://github.com/yannsiaka1", "https://www.linkedin.com/in/yann-johan-siaka-siaka/"]}</script>
+  <!-- Fiches structurées pour les moteurs de recherche (schema.org) : qui je suis, où, mes profils publics, et les sites que j’ai faits. -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "__SITE_URL__/#yann-siaka", "name": "Yann Siaka", "alternateName": ["Siya", "Yann Johan Siaka Siaka"], "jobTitle": "Full-stack developer", "url": "__SITE_URL__/en/", "address": {"@type": "PostalAddress", "addressLocality": "Montréal", "addressRegion": "QC", "addressCountry": "CA"}, "knowsLanguage": ["fr", "en"], "knowsAbout": ["PHP", "Laravel", "JavaScript", "TypeScript", "React", "Python", "PostgreSQL", "Docker", "Figma", "UML"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "IUT de Douala, Université de Douala"}, "sameAs": ["https://github.com/yannsiaka1", "https://www.linkedin.com/in/yann-johan-siaka-siaka/"]}, {"@type": "WebSite", "@id": "__SITE_URL__/#site", "name": "Yann Siaka’s portfolio", "url": "__SITE_URL__/", "inLanguage": ["fr-CA", "en-CA"], "author": {"@id": "__SITE_URL__/#yann-siaka"}}, {"@type": "WebSite", "name": "Precious", "url": "https://precious-jus.com/", "description": "Brochure website for a Montréal brand: natural juices pressed to order, artisan donuts, event cocktails and workshops.", "creator": {"@id": "__SITE_URL__/#yann-siaka"}}, {"@type": "WebSite", "name": "Glorious Hall", "url": "https://glorious-hall-4wah.vercel.app/", "description": "Website of an event venue in Bonamoussadi, Douala.", "creator": {"@id": "__SITE_URL__/#yann-siaka"}}, {"@type": "WebSite", "name": "Lynx Eyes Basketball", "url": "https://yannsiaka1.pythonanywhere.com/", "description": "Website of a basketball club in Douala, in progress.", "creator": {"@id": "__SITE_URL__/#yann-siaka"}}, {"@type": "WebSite", "name": "EasyTravel", "url": "https://easytravel-front-wine.vercel.app/", "description": "Bus booking between Douala and Yaoundé, academic project.", "creator": {"@id": "__SITE_URL__/#yann-siaka"}}, {"@type": "WebSite", "name": "IUT de Douala ERP", "url": "https://projet-tutore-front.vercel.app/", "description": "Digital management of a university institute, capstone project.", "creator": {"@id": "__SITE_URL__/#yann-siaka"}}]}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- journal:start --><link rel="alternate" type="application/atom+xml" title="Journal de Yann Siaka" vite-ignore href="../journal/feed.xml"><!-- journal:end -->
   <!-- JavaScript présent : les comportements interactifs s’activent (menu mobile, onglets). Ce script est le même
@@ -43,6 +43,7 @@
   <div class="cursor__dot"></div>
   <div class="cursor__ring">
     <svg viewBox="0 0 40 40"><circle class="cursor__track" cx="20" cy="20" r="18"/><circle class="cursor__prog" cx="20" cy="20" r="18"/></svg>
+    <span class="cursor__label"></span>
   </div>
 </div>
 
@@ -79,31 +80,18 @@
           <span class="hero__name" translate="no"><span class="hero__name-line">Yann</span> <span class="hero__name-line">Siaka<span class="sr-only">,</span></span></span>
           <span class="hero__role">Full-stack developer in Montréal</span>
         </h1>
-        <ul class="stack" role="list" aria-label="My tools, from analysis to deployment" translate="no">
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#uml"></use></svg>UML</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#figma"></use></svg>Figma</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#javascript"></use></svg>JavaScript</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#typescript"></use></svg>TypeScript</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#react"></use></svg>React</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#php"></use></svg>PHP</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#laravel"></use></svg>Laravel</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#python"></use></svg>Python</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#postgresql"></use></svg>PostgreSQL</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#github"></use></svg>GitHub</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#docker"></use></svg>Docker</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#vercel"></use></svg>Vercel</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#claude"></use></svg>Claude Code</li>
-          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#githubcopilot"></use></svg>GitHub Copilot</li>
-          <li class="stack__item">Codex</li>
-        </ul>
         <p class="hero__lede">From idea to launch, I build complete, custom web applications. <strong class="hero__motto">Your vision becomes my goal.</strong></p>
+        <ul class="proofs" role="list" aria-label="In three figures">
+          <li><a class="proof" href="#projets"><span class="proof__num">5</span> <span class="proof__label">live sites</span></a></li>
+          <li><a class="proof" href="#reperes"><span class="proof__num">720&nbsp;h</span> <span class="proof__label">of training</span></a></li>
+          <li><a class="proof" href="https://pagespeed.web.dev/analysis?url=__SITE_URL__/&amp;form_factor=mobile" target="_blank" rel="noopener"><span class="proof__num">90+<span class="proof__of">/100</span></span> <span class="proof__label">mobile speed</span><span class="sr-only"> (measured by Google PageSpeed, new tab)</span></a></li>
+        </ul>
         <div class="hero__actions">
-          <a class="btn btn--primary magnetic" href="#projets">See the projects</a>
-          <a class="btn btn--secondary magnetic" href="../cv/yann-siaka-cv-en.pdf" download="Yann-Siaka-CV-EN.pdf" type="application/pdf" hreflang="en">CV in English<span class="sr-only">, PDF, 32&nbsp;KB</span></a>
-          <a class="btn btn--secondary magnetic" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV-FR.pdf" type="application/pdf" hreflang="fr">CV in French<span class="sr-only">, PDF, 33&nbsp;KB</span></a>
-          <a class="btn btn--secondary magnetic ext" href="https://github.com/yannsiaka1" target="_blank" rel="noopener">GitHub<span class="sr-only"> (new tab)</span></a>
+          <a class="btn btn--primary magnetic" href="#contactForm">Describe my project</a>
+          <a class="link link--standalone" href="../cv/yann-siaka-cv-en.pdf" download="Yann-Siaka-CV-EN.pdf" type="application/pdf" hreflang="en">CV in English<span class="sr-only">, PDF, 32&nbsp;KB</span></a>
+          <a class="link link--standalone" href="../cv/yann-siaka-cv.pdf" download="Yann-Siaka-CV-FR.pdf" type="application/pdf" hreflang="fr">CV in French<span class="sr-only">, PDF, 33&nbsp;KB</span></a>
+          <a class="link link--standalone ext" href="https://github.com/yannsiaka1" target="_blank" rel="noopener">GitHub<span class="sr-only"> (new tab)</span></a>
         </div>
-        <p class="status status--live hero__availability">I’m available for a job or a contract, in Canada or remotely, depending on your needs.</p>
       </div>
       <div class="hero__stage" id="heroStage">
         <picture class="hero__fallback hero__fallback--dark">
@@ -125,6 +113,68 @@
             <p class="hero__hint" id="heroHint" aria-hidden="true" data-state="idle"><span class="hero__meter"><i></i></span><span class="hero__hint-text">Click the symbol to change it, hold to <b>break prod</b>.</span></p>
           </div>
         </div>
+      </div>
+      <ul class="teaser" role="list" aria-label="Live sites">
+        <li class="teaser__item">
+          <a class="teaser__card" href="#projet-precious" data-apercu data-cursor="View">
+            <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url" translate="no">precious-jus.com</span></span>
+            <img class="browser__shot" src="../src/assets/projects/precious-desktop-720.webp" width="720" height="450" alt="" fetchpriority="high" decoding="async">
+            <span class="teaser__name" translate="no">Precious</span>
+            <span class="teaser__kind">Client site</span>
+          </a>
+        </li>
+        <li class="teaser__item">
+          <a class="teaser__card" href="#projet-glorious-hall" data-apercu data-cursor="View">
+            <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url" translate="no">glorious-hall-4wah.vercel.app</span></span>
+            <img class="browser__shot" src="../src/assets/projects/glorious-hall-desktop-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async">
+            <span class="teaser__name" translate="no">Glorious Hall</span>
+            <span class="teaser__kind">Client site</span>
+          </a>
+        </li>
+        <li class="teaser__item">
+          <a class="teaser__card" href="#projet-lynx-eyes" data-apercu data-cursor="View">
+            <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url" translate="no">yannsiaka1.pythonanywhere.com</span></span>
+            <img class="browser__shot" src="../src/assets/projects/lynx-eyes-desktop-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async">
+            <span class="teaser__name" translate="no">Lynx Eyes</span>
+            <span class="teaser__kind">Site in progress</span>
+          </a>
+        </li>
+        <li class="teaser__item">
+          <a class="teaser__card" href="#projet-easytravel" data-apercu data-cursor="View">
+            <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url" translate="no">easytravel-front-wine.vercel.app</span></span>
+            <img class="browser__shot" src="../src/assets/projects/easytravel-desktop-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async">
+            <span class="teaser__name" translate="no">EasyTravel</span>
+            <span class="teaser__kind">Academic project</span>
+          </a>
+        </li>
+        <li class="teaser__item">
+          <a class="teaser__card" href="#projet-erp" data-apercu data-cursor="View">
+            <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser__url">Figma prototype</span></span>
+            <img class="browser__shot" src="../src/assets/projects/erp-desktop-720.webp" width="720" height="450" alt="" loading="lazy" decoding="async">
+            <span class="teaser__name">IUT ERP</span>
+            <span class="teaser__kind">Capstone project</span>
+          </a>
+        </li>
+      </ul>
+      <div class="hero__more">
+        <p class="status status--live hero__availability">I’m available for a job or a contract, in Canada or remotely, depending on your needs.</p>
+        <ul class="stack" role="list" aria-label="My tools, from analysis to deployment" translate="no">
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#uml"></use></svg>UML</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#figma"></use></svg>Figma</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#javascript"></use></svg>JavaScript</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#typescript"></use></svg>TypeScript</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#react"></use></svg>React</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#php"></use></svg>PHP</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#laravel"></use></svg>Laravel</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#python"></use></svg>Python</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#postgresql"></use></svg>PostgreSQL</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#github"></use></svg>GitHub</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#docker"></use></svg>Docker</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#vercel"></use></svg>Vercel</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#claude"></use></svg>Claude Code</li>
+          <li class="stack__item"><svg class="icon" aria-hidden="true" focusable="false"><use href="../icons.svg#githubcopilot"></use></svg>GitHub Copilot</li>
+          <li class="stack__item">Codex</li>
+        </ul>
       </div>
     </div>
     <span class="trace-tag" id="traceTag" aria-hidden="true">Hover over a trace</span>
@@ -971,6 +1021,16 @@
   <a class="btn btn--primary dock__main" href="#contactForm">Describe my project</a>
   <a class="dock__link" href="mailto:yannsiaka1@gmail.com">Email</a>
 </nav>
+
+<!-- ============ APERÇU D’UN PROJET (rempli depuis sa carte par src/sections/teaser.js) ============ -->
+<dialog class="apercu" id="apercu" aria-labelledby="apercuTitle" data-lenis-prevent>
+  <button class="btn btn--secondary apercu__close" id="apercuClose" type="button">Close</button>
+  <div class="card__visual apercu__visual" id="apercuVisual"></div>
+  <div class="apercu__body" id="apercuBody">
+    <h2 class="card__title" id="apercuTitle" tabindex="-1"></h2>
+    <a class="link link--standalone" id="apercuMore" href="#projets">Read the project details</a>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="container">

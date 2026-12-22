@@ -1,0 +1,231 @@
+/* Éventail des sites en ligne, dans le hero, et aperçu d'un projet (src/sections/teaser.js).
+   Sur téléphone et tablette, une rangée de cartes à faire glisser ; dès 1024 px, un éventail que l'on tient en main,
+   dont le haut se voit sans défiler. Une carte touchée s'ouvre en cercle sur l'aperçu du projet. */
+.teaser {
+  display: flex;
+  gap: var(--space-2);
+  /* la rangée va d'un bord à l'autre de l'écran ; la marge de page se retrouve au début et à la fin */
+  margin: calc(var(--space-2) * -1) calc(var(--gutter) * -1);
+  padding: var(--space-2) var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.teaser__item {
+  flex: none;
+  width: var(--teaser-w);
+  scroll-snap-align: start;
+}
+
+.teaser__card {
+  display: grid;
+  overflow: hidden;
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius-phone);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--mock-unit); /* l'unité de la barre du navigateur */
+  text-decoration: none;
+}
+
+.teaser__name {
+  padding: var(--space-2) var(--space-2) 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semibold);
+}
+
+.teaser__kind {
+  padding: 0 var(--space-2) var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+
+@media (min-width: 64rem) {
+  .teaser {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    max-width: var(--teaser-max-w);
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* --k : la place dans l'éventail, de -2 à 2 autour de la carte du milieu */
+  .teaser__item {
+    --k: 0;
+
+    width: auto;
+  }
+
+  .teaser__item:nth-child(1) {
+    --k: -2;
+  }
+
+  .teaser__item:nth-child(2) {
+    --k: -1;
+  }
+
+  .teaser__item:nth-child(4) {
+    --k: 1;
+  }
+
+  .teaser__item:nth-child(5) {
+    --k: 2;
+  }
+
+  /* chaque carte recouvre un peu la précédente */
+  .teaser__card {
+    margin-inline: -12%;
+    box-shadow: var(--shadow-mock);
+    transform-origin: 50% 100%;
+    rotate: calc(var(--k) * var(--fan-turn));
+    translate: 0 calc(var(--k) * var(--k) * var(--fan-drop));
+    transition:
+      rotate var(--slow) var(--ease-expo),
+      translate var(--slow) var(--ease-expo),
+      border-color var(--fast) var(--ease);
+  }
+
+  .teaser__item:is(:hover, :focus-within) {
+    z-index: var(--z-raised);
+  }
+
+  .teaser__card:is(:hover, :focus-visible) {
+    border-color: var(--line-strong);
+    rotate: 0deg;
+    translate: 0 calc(var(--fan-lift) * -1);
+  }
+}
+
+/* à l'ouverture de la page : la rangée arrive par la droite, l'éventail se déplie depuis la carte du milieu */
+@media (prefers-reduced-motion: no-preference) {
+  .teaser__item {
+    animation: teaser-in var(--reveal-in) var(--ease-expo) calc(var(--hero-step) * 6) both;
+  }
+
+  @keyframes teaser-in {
+    from {
+      transform: translateX(var(--teaser-from, 30%));
+    }
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .teaser__item {
+    --teaser-from: calc(var(--k) * -100%);
+  }
+
+  .teaser__card {
+    animation: teaser-turn var(--reveal-in) var(--ease-expo) calc(var(--hero-step) * 6) backwards;
+  }
+
+  @keyframes teaser-turn {
+    from {
+      rotate: 0deg;
+      translate: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teaser__card {
+    transition: none;
+  }
+}
+
+/* ---------- aperçu d'un projet : tout l'écran ---------- */
+.apercu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.apercu::backdrop {
+  background: none;
+}
+
+.apercu__close {
+  position: fixed;
+  top: calc(var(--space-1) + env(safe-area-inset-top, 0px));
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  z-index: var(--z-raised);
+}
+
+/* sous la barre du haut, pour ne pas passer sous « Fermer » */
+.apercu .apercu__visual {
+  margin-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  border-top: var(--stroke) solid var(--line);
+}
+
+.apercu__body {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.apercu__body h2 {
+  outline: none; /* reçoit le focus à l'ouverture, pour que le nom du projet soit lu ; ce n'est pas une commande */
+}
+
+.apercu__body > .tools,
+.apercu__body > .card__links {
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 64rem) {
+  .apercu[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .apercu .apercu__visual {
+    margin-top: 0;
+    border-top: 0;
+    border-right: var(--stroke) solid var(--line);
+  }
+
+  .apercu__body {
+    padding: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apercu[open] .apercu__body > * {
+    animation: apercu-in var(--hero-in) var(--ease-expo) var(--fast) backwards;
+  }
+
+  @keyframes apercu-in {
+    from {
+      transform: translateY(var(--hero-rise));
+      opacity: 0;
+    }
+  }
+}
+
+/* la page ne défile pas derrière l'aperçu ; la place de sa barre de défilement est gardée : rien ne se décale */
+.is-locked {
+  overflow: hidden;
+}
+
+.is-locked body {
+  padding-right: var(--scrollbar, 0);
+}

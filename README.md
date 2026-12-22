@@ -1,6 +1,6 @@
 # Portfolio de Yann Siaka
 
-Je suis développeur full-stack à Montréal, et voici mon portfolio. J'ai pensé la page d'accueil pour un recruteur : qui je suis et mes outils dès le premier écran, ce que je sais faire, mes projets en ligne, mon parcours, ma méthode, une présentation plus personnelle, puis comment me joindre. J'y tiens aussi un journal de ce que j'apprends, écrit en Markdown. Pour le motion design, je me suis inspiré de [trionn.com](https://trionn.com/) (symbole 3D, révélations au défilement, bandeau, curseur, projets qui défilent un par un) et j'ai repris les codes de la première version du site (titres avec mots d'accent en italique, cartes de projet avec maquettes, grain), sur une hiérarchie et une typographie pensées pour rester lisibles.
+Je suis développeur full-stack à Montréal, et voici mon portfolio. J'ai pensé la page d'accueil pour un recruteur et pour un client : qui je suis, trois preuves et mes sites en ligne dès le premier écran, ce que je sais faire, mes projets en ligne, mon parcours, ma méthode, une présentation plus personnelle, puis comment me joindre. J'y tiens aussi un journal de ce que j'apprends, écrit en Markdown. Pour le motion design, je me suis inspiré de [trionn.com](https://trionn.com/) (symbole 3D, révélations au défilement, bandeau, curseur, projets qui défilent un par un) et j'ai repris les codes de la première version du site (titres avec mots d'accent en italique, cartes de projet avec maquettes, grain), sur une hiérarchie et une typographie pensées pour rester lisibles.
 
 **Stack** : [Vite](https://vite.dev) · [marked](https://marked.js.org) (Markdown du journal, au build) · [three.js](https://threejs.org) · [GSAP](https://gsap.com) + ScrollTrigger · [Lenis](https://lenis.darkroom.engineering) · polices auto-hébergées ([Fontsource](https://fontsource.org)) : Archivo pour le texte, Newsreader en italique pour les mots d'accent, JetBrains Mono pour le code et les petites étiquettes techniques.
 Aucun framework : HTML, CSS et JavaScript en modules.
@@ -70,14 +70,14 @@ src/
 ├── ui/
 │   ├── nav.js             invite « siya:~/section$ », section en cours, menu mobile, ancres
 │   ├── cta.js             accès à la demande de projet : bouton de la barre qui suit la lecture, barre du pouce
-│   ├── cursor.js          curseur personnalisé et boutons magnétiques (souris seulement)
+│   ├── cursor.js          curseur personnalisé, « Voir » sur l'éventail, boutons magnétiques, libellés qui roulent (souris seulement)
 │   ├── pause.js           bouton pause de toutes les animations
 │   ├── theme.js           thème clair ou sombre : réglage de l'appareil, bouton de la barre, choix mémorisé
 │   ├── clocks.js          horloges Montréal et Douala, démarrées à l'approche de l'écran
 │   ├── posters.js         affiches des vidéos de prototypes, posées à l'approche de leur carte
 │   ├── video.js           vidéo d'une ressource du journal : le lecteur YouTube remplace le lien au clic
 │   └── copy.js            bouton « Copier l'adresse » et son message
-├── sections/              révélations, bandeau, projets (épinglés ou empilés, vidéo de l'ERP), compétences (six couches parcourues au défilement), méthode, contact, pied de page
+├── sections/              éventail du premier écran et aperçu d'un projet (teaser.js), révélations, bandeau, projets (épinglés ou empilés, vidéo de l'ERP), compétences (six couches parcourues au défilement), méthode, contact, pied de page
 ├── intro/
 │   ├── intro.js           intro « Siya » de la première visite, dessinée en SVG
 │   └── traces.json        contours des lettres, générés par scripts/intro-traces.py
@@ -91,7 +91,8 @@ src/
     ├── layout.css         conteneur, barre de navigation, sections, pied de page
     ├── components.css     bouton, lien, statut, outils, sur-titre, compteur, élément à filet, code, progression au défilement, formulaire, progression
     ├── chrome.css         curseur et grain
-    ├── hero.css           hero (nom, outils, entrée en CSS) et scène 3D
+    ├── hero.css           hero (nom, preuves, actions, outils, entrée en CSS) et scène 3D
+    ├── teaser.css         éventail des sites en ligne, aperçu d'un projet
     ├── intro.css          couche de l'intro, et entrée du hero mise en attente pendant qu'elle joue
     ├── sections.css       bandeau, projets, à propos, compétences, méthode, parcours, contact, signature
     ├── journal.css        liste des notes (accueil et journal) et page d'une note
@@ -164,11 +165,11 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 - **Survol** (souris) : le symbole s'incline vers le curseur et le panneau survolé s'illumine.
 - **Clic court** ou toucher : symbole suivant.
 - **Clic maintenu** ou appui long : le symbole éclate, puis se reconstruit au relâchement.
-- **Défilement** : les panneaux s'écartent pendant que la section Projets recouvre le hero.
+- **Défilement** : les panneaux s'écartent quand le symbole quitte l'écran ; sur téléphone, ils restent assemblés jusqu'à ce qu'on l'ait vu en entier.
 - **Pistes du circuit** : les survoler, ou les toucher au doigt, lance des étincelles et envoie des paquets de données vers le symbole.
 - **Pause** : le bouton placé sous le symbole fige tout ce qui bouge seul (scène, bandeau, curseur de l'invite, horloges, grain, vidéos des prototypes, vague de la signature), puis le relance.
 
-**Placement** : la boîte `.hero__stage` (CSS) décide où se pose le symbole : à droite du nom sur ordinateur, au-dessus sur mobile. Déplacer cette boîte suffit, la scène suit.
+**Placement** : la boîte `.hero__stage` (CSS) décide où se pose le symbole : à droite du nom sur ordinateur, en bas du hero sur téléphone, après les projets et les outils. Déplacer cette boîte suffit, la scène suit.
 
 **Ajouter un symbole** : dans `src/hero/formations.js`, écrire une fonction qui renvoie une liste de panneaux (avec `bar`, `splitBar`, `cube` ou `slab`), puis l'ajouter au tableau `FORMS`. Le nombre de panneaux s'adapte tout seul au plus grand symbole.
 
@@ -186,7 +187,7 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 | Section | Contenu | Animation |
 | --- | --- | --- |
 | Barre | invite « siya:~/section$ » qui suit la section lue, langue, thème, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), « Me contacter » plein à l'accent, qui devient « Un site pareil » devant les projets ; sur mobile, langue, thème et Menu, et une barre du pouce en bas de l'écran (projets, demande, courriel) | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
-| Hero | nom, rôle, quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA), une phrase et le slogan, « Voir les projets », CV en français et en anglais (celui de la langue de la page d'abord), GitHub, disponibilité, symbole 3D | chaque ligne monte à sa place en CSS, sans jamais être cachée ; symbole qui s'assemble |
+| Hero | nom, rôle, une phrase et le slogan ; trois chiffres, chacun relié à sa preuve (projets, repères, mesure de Google PageSpeed) ; « Décrire mon projet », CV en français et en anglais (celui de la langue de la page d'abord), GitHub ; symbole 3D ; l'éventail des cinq sites en ligne, dont le haut se voit sans défiler ; disponibilité et quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA) | chaque ligne monte à sa place en CSS, sans jamais être cachée ; l'éventail se déplie depuis la carte du milieu (sur téléphone, une rangée à faire glisser) ; symbole qui s'assemble |
 | Bandeau | les étapes, du problème à la maintenance | défilement infini qui suit la vitesse du scroll |
 | Compétences | six couches, de l'analyse du besoin à la mise en ligne ; pour chacune : les outils d'abord, une phrase, trois puces, ce que l'IA y fait et ce que je vérifie, un extrait de code au plus ; l'introduction nomme les méthodes de travail | on parcourt les couches au défilement, une par hauteur d'écran ; sur grand écran, la pile et la progression restent à l'écran et s'allument sur la couche lue ; un clic sur la pile mène à sa couche |
 | Projets | six cartes : Precious, Glorious Hall, Lynx Eyes Basketball (en ligne, en construction), EasyTravel, Easy Life (prototype, schéma, jalons), l'ERP de l'IUT (vidéo du prototype) | grand écran : section épinglée, chaque projet arrive par la droite pendant que le précédent bascule à gauche ; ailleurs, cartes empilées qui arrivent par la droite et repartent à gauche |
@@ -197,6 +198,14 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 | À propos | titre, phrase d'accroche avec mots d'accent, présentation | phrase éclairée mot par mot (du gris au blanc, lisible à plus de 7:1 à chaque instant) |
 | Contact | demande de projet en quatre questions, envoyée par le site ; aperçu JSON, courriel direct, LinkedIn, GitHub, CV en français et en anglais | une question à la fois, la suivante arrive par la droite ; aperçu mis à jour à la saisie |
 | Pied de page | signature, horloges Montréal et Douala | une vague gonfle les lettres de la signature, en boucle, tant qu'elle est à l'écran ; à la souris, graisse et chasse suivent le curseur. Le nom tient sur une ou deux lignes selon la largeur, choisi une fois en rejouant la vague hors écran : l'animation ne le fait jamais changer de ligne (la page ne saute plus) |
+
+## Aperçu d'un projet
+
+Une carte de l'éventail s'ouvre en cercle, depuis l'endroit touché, sur tout l'écran : la maquette, une phrase, les outils, « Un site comme celui-ci », « Voir le site » et « Lire le détail du projet ». C'est une boîte de dialogue native (`<dialog>`) : Échap et le geste retour d'Android la referment, le focus revient à la carte.
+
+- **Un seul texte à tenir à jour** : l'aperçu copie la carte de la section Projets au moment de l'ouverture (`src/sections/teaser.js`). Sans JavaScript, la carte de l'éventail est un lien vers cette section.
+- **Ajouter un site à l'éventail** : une ligne `<li class="teaser__item">` dans `index.html` et `en/index.html`, dont le lien vise le titre de sa carte (`#projet-…`), avec sa capture en 720 px de large. Cinq cartes au plus sur ordinateur : au-delà, revoir `--k` dans `teaser.css`.
+- **Toujours un projet au premier écran** : `--teaser-peek` règle ce que l'on en voit sur ordinateur ; `npm run verify` le contrôle de 360 × 640 à 1920 × 950.
 
 ## Demande de projet
 
@@ -247,6 +256,8 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 | Easy Life | produit en construction | pas de lien public (dépôt privé ; le prototype est montré en vidéo) |
 | ERP de l'IUT de Douala | projet tutoré | [site](https://projet-tutore-front.vercel.app/) · [prototype Figma](https://www.figma.com/proto/7nfi85vIzlb9tWb1Ba9PSs?node-id=26-330&starting-point-node-id=8%3A2) · [interface](https://github.com/yannsiaka1/projet-tutore-front) · [API](https://github.com/yannsiaka1/projet-tutore-back) |
 
+Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux pages d'accueil : son nom, son adresse, une phrase, et moi comme auteur. L'ajouter en même temps qu'un projet.
+
 ## CV
 
 - **Deux versions** : `public/cv/yann-siaka-cv.pdf` (français) et `public/cv/yann-siaka-cv-en.pdf` (anglais), même mise en page et même contenu, une page au format Lettre, sans numéro de téléphone. Proposées dans le hero, dans Contact et dans le pied de page ; le nom donné au fichier téléchargé suit sa langue (`Yann-Siaka-CV-FR.pdf`, `Yann-Siaka-CV-EN.pdf`).
@@ -265,7 +276,7 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 - **Compétences** : les six couches sont toutes dans la page, chacune avec son titre de niveau 3 ; la pile isométrique est décorative. Sur grand écran, elle reste à l'écran par une simple position collante, sans épinglage : rien n'est coupé, quelle que soit la hauteur de l'écran.
 - **Code** : les lignes trop longues passent à la ligne, aucune zone ne défile à l'horizontale.
 - **Sans WebGL 2** : l'affiche du symbole, une photo de la vraie scène en relief dans le thème affiché (`src/assets/symbole/`, refaite par `npm run symbole`), remplace la scène ; le reste du site fonctionne. Même repli sans accélération graphique (robots, outils de mesure, machines virtuelles), avec l'économiseur de données, ou si elle tourne trop lentement (moins de 22 images par seconde en moyenne, le pire à-coup mis de côté ; décision en deux secondes environ sur une carte lente) : elle s'arrête alors pour de bon, l'affiche revient tout de suite, et la mémoire de la carte graphique est rendue dès que la carte a fini son travail en retard, sans figer la page. Même chose si le navigateur lui retire sa carte graphique (contexte WebGL perdu). Personne ne voit plus un symbole plat.
-- **Mobile** : matériau métal à la place du verre réfractif (l'affiche aussi), résolution limitée, interactions au toucher. La scène se charge sans attendre de geste : le visiteur qui regarde le hero sans toucher l'écran la voit vivre.
+- **Mobile** : matériau métal à la place du verre réfractif (l'affiche aussi), résolution limitée, interactions au toucher. Sous 1024 px, le symbole est en bas du hero : la scène se charge quand il approche de l'écran, et s'assemble sous les yeux du visiteur.
 - **Vidéos des prototypes** : lecture automatique, muettes, dès qu'elles arrivent à l'écran, sur ordinateur comme sur mobile ; arrêt hors de l'écran. Si un téléphone refuse la lecture automatique (mode économie d'énergie, données limitées), la vidéo repart au premier toucher. Jamais de lecture automatique avec « réduire les animations » : le bouton de lecture reste là.
 - three.js (≈ 140 ko gzip) arrive après la page, quand le navigateur est libre, et seulement si une vraie carte graphique est là : le test (`src/core/gpu.js`) précède le téléchargement, les robots et les outils de mesure ne le paient pas.
 - **Aucun saut au chargement** : en attendant Archivo, le texte s'affiche en Arial à la chasse d'Archivo (`@font-face` « Archivo Repli », `base.css`) et passe à la ligne aux mêmes endroits. Décalage mesuré : 0 à 360, 390 et 412 px, sur l'accueil comme sur le journal, avec un réseau de téléphone.

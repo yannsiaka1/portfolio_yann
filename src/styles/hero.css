@@ -1,6 +1,8 @@
-/* Hero : le nom à gauche, le symbole 3D à droite (dessous sous 1024 px : l'ordre visuel suit l'ordre du clavier).
-   Le canvas couvre le hero et déborde sous le bandeau, qui le recouvre en remontant :
-   les panneaux qui s'écartent au défilement ne sont jamais coupés net. */
+/* Hero : le nom, trois preuves et la demande à gauche, le symbole 3D à droite ; dessous, l'éventail des sites en ligne
+   (teaser.css), dont le haut se voit sans défiler, puis la disponibilité et les outils. Sous 1024 px, une colonne :
+   le texte, les projets, la disponibilité, les outils, et le symbole en dernier.
+   Le canvas couvre le hero et, sous 1024 px, déborde sous le bandeau, qui le recouvre en remontant : les panneaux qui
+   s'écartent au défilement ne sont jamais coupés net. */
 .hero {
   position: relative;
   isolation: isolate;
@@ -37,7 +39,7 @@
 
 .hero__title {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .hero__name {
@@ -60,14 +62,19 @@
   font-weight: var(--fw-medium);
 }
 
+/* sous les projets : la disponibilité, puis les outils */
+.hero__more {
+  display: grid;
+  gap: var(--space-3);
+}
+
 /* Les outils, de l'analyse à la mise en ligne, dans cet ordre : logo d'une seule couleur et nom écrit (un recruteur
    qui n'est pas développeur reconnaît le nom, pas toujours le logo). Les logos viennent de public/icons.svg. */
 .stack {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
-  max-width: var(--measure);
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -76,6 +83,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  /* les pistes du circuit passent derrière la liste : elles s'arrêtent autour de chaque nom */
+  background: var(--bg);
+  box-shadow: 0 0 0 calc(var(--space-1) / 2) var(--bg);
   font-family: var(--font-code);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
@@ -88,8 +98,9 @@
 
 .hero__lede {
   max-width: var(--measure);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   color: var(--text-2);
+  text-wrap: pretty; /* pas de mot seul sur la dernière ligne */
 }
 
 /* la promesse, sur sa propre ligne, dans la couleur du texte */
@@ -100,20 +111,78 @@
   color: var(--text);
 }
 
+/* trois chiffres, chacun un lien vers sa preuve */
+.proofs {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proofs li + li {
+  padding-left: var(--space-1);
+  border-left: var(--stroke) solid var(--line-strong);
+}
+
+.proof {
+  display: grid;
+  align-content: center;
+  min-height: var(--target);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.proof__num {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-heading);
+  font-stretch: var(--stretch-heading);
+  letter-spacing: var(--ls-title);
+}
+
+.proof__of {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.proof__label {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: var(--underline-offset);
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+
+.proof:hover .proof__label {
+  text-decoration-color: currentColor;
+}
+
+/* une seule action pleine ; le CV et GitHub restent à un clic, en liens */
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.hero__availability {
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   margin-top: var(--space-3);
 }
 
-/* La scène : sa boîte décide où se pose le symbole (lue par src/hero/scene.js). */
+@media (max-width: 47.99rem) {
+  .hero__actions .btn {
+    flex: 1 0 100%;
+  }
+}
+
+/* La scène : sa boîte décide où se pose le symbole (lue par src/hero/scene.js). Sous 1024 px, elle passe en dernier. */
 .hero__stage {
   position: relative;
+  order: 1;
   height: var(--stage-h);
   touch-action: pan-y;
   user-select: none;
@@ -346,21 +415,74 @@
 }
 
 @media (min-width: 64rem) {
+  /* la première rangée laisse voir le haut de l'éventail, à toutes les hauteurs d'écran */
   .hero__inner {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--space-3);
-    padding-block: var(--space-6);
+    grid-template-rows: minmax(calc(var(--hero-min-h) - var(--teaser-peek)), auto);
+    gap: 0 var(--space-3);
+    min-height: 0;
+    padding-block: 0 var(--space-6);
   }
 
   .hero__text {
     grid-column: 1 / span 6;
+    padding-block: var(--space-3);
   }
 
   .hero__stage {
     grid-column: 7 / span 6;
+    order: 0;
     align-self: stretch;
     height: auto;
     min-height: var(--stage-min-h);
+  }
+
+  .hero__canvas {
+    height: 100%;
+  }
+
+  .hero__more {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+
+  .proofs {
+    justify-content: start;
+  }
+
+  .proofs li {
+    padding-right: var(--space-3);
+  }
+
+  .proofs li + li {
+    padding-left: var(--space-3);
+  }
+}
+
+/* écran bas (petit ordinateur portable, petit téléphone) : le texte se resserre, le premier projet reste visible */
+@media (max-height: 44rem) {
+  .hero__title {
+    gap: var(--space-1);
+  }
+
+  .proofs,
+  .hero__actions {
+    margin-top: var(--space-2);
+  }
+}
+
+@media (max-height: 44rem) and (max-width: 63.99rem) {
+  .hero__inner {
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+}
+
+@media (max-height: 44rem) and (min-width: 64rem) {
+  .hero__text {
+    padding-block: var(--space-1);
   }
 }
 
@@ -371,10 +493,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .hero__name-line,
   .hero__role,
-  .stack,
   .hero__lede,
-  .hero__actions,
-  .hero__availability {
+  .proofs,
+  .hero__actions {
     animation: hero-in var(--hero-in) var(--ease-expo) both;
   }
 
@@ -386,20 +507,16 @@
     animation-delay: calc(var(--hero-step) * 2);
   }
 
-  .stack {
+  .hero__lede {
     animation-delay: calc(var(--hero-step) * 3);
   }
 
-  .hero__lede {
+  .proofs {
     animation-delay: calc(var(--hero-step) * 4);
   }
 
   .hero__actions {
     animation-delay: calc(var(--hero-step) * 5);
-  }
-
-  .hero__availability {
-    animation-delay: calc(var(--hero-step) * 6);
   }
 }
 

@@ -6,7 +6,7 @@
 import { ScrollTrigger } from './core/gsap.js';
 import { hashTarget } from './core/env.js';
 import { initScroll, scrollToTarget } from './core/scroll.js';
-import { fireIntro } from './core/state.js';
+import { EVT_PROJECT, fireIntro } from './core/state.js';
 import { introDone } from './core/intro.js';
 import { initClocks } from './ui/clocks.js';
 import { initNav } from './ui/nav.js';
@@ -16,6 +16,7 @@ import { initPause } from './ui/pause.js';
 import { initTheme } from './ui/theme.js';
 import { initCursor, initMagnetic } from './ui/cursor.js';
 import { initPosters } from './ui/posters.js';
+import { initTeaser } from './sections/teaser.js';
 import { initReveals } from './sections/reveals.js';
 import { initProjects } from './sections/projects.js';
 import { initMarquee, measureMarquee } from './sections/marquee.js';
@@ -73,8 +74,11 @@ function holdHashTarget() {
   const target = hashTarget();
   if (!target) return { jump() {}, release() {} };
   let held = true;
+  const card = target.closest('.projects__panel .card'); // sa place dépend de l'épinglage (src/sections/projects.js)
   const jump = () => {
-    if (held) scrollToTarget(target.id === 'accueil' ? 0 : target, { immediate: true });
+    if (!held) return;
+    if (card) window.dispatchEvent(new CustomEvent(EVT_PROJECT, { detail: { card, immediate: true } }));
+    else scrollToTarget(target.id === 'accueil' ? 0 : target, { immediate: true });
   };
   const gestures = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   const release = () => {
@@ -96,6 +100,7 @@ export async function initApp() {
   initCursor();
   initMagnetic();
   initCopy();
+  initTeaser();
   // le hero est déjà affiché (son entrée est en CSS) : la scène 3D, quand elle arrive, assemble son symbole aussitôt
   fireIntro();
   const arrival = holdHashTarget();

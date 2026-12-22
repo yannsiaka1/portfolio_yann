@@ -291,7 +291,7 @@ function start() {
 
   /* ---------- état ---------- */
   const st = {
-    time: 0, cw: 1, ch: 1, heroH: 1, scale: 1, rect: canvas.getBoundingClientRect(),
+    time: 0, cw: 1, ch: 1, heroH: 1, spreadFrom: 0, spreadTo: 1, scale: 1, rect: canvas.getBoundingClientRect(),
     form: 0, morphing: false, morphStart: 0, cycleT: 0,
     rotY: 0, mouse: new THREE.Vector2(), ndc: new THREE.Vector2(), px: -9999, py: -9999, hasPointer: false, overUI: false,
     onSymbol: false, overSym: false, hoverAmt: 0, hovered: null, activeMeshes: [],
@@ -417,7 +417,11 @@ function start() {
     group.scale.setScalar(st.scale);
     traceGroup.position.copy(group.position);
     traceGroup.scale.setScalar(st.scale);
-    st.heroH = hero.offsetHeight || st.ch;
+    // le premier écran s'arrête sous le symbole : les projets et les outils, dans le même hero, viennent après (ou, sur
+    // téléphone, avant). Les panneaux restent assemblés tant que le symbole n'est pas entièrement à l'écran.
+    st.heroH = sr.bottom - hero.getBoundingClientRect().top + tokenPx('--space-6');
+    st.spreadTo = st.heroH * 0.85;
+    st.spreadFrom = clamp(sr.bottom + window.scrollY - window.innerHeight, 0, st.spreadTo * 0.7);
     st.rect = cr;
     st.dirty = true;
   }
@@ -904,7 +908,7 @@ function start() {
   function tick(dt) {
     st.time += dt;
     st.rect = canvas.getBoundingClientRect();
-    st.scrollP = clamp((window.scrollY || 0) / (st.heroH * 0.85), 0, 1);
+    st.scrollP = clamp(((window.scrollY || 0) - st.spreadFrom) / (st.spreadTo - st.spreadFrom), 0, 1);
     update(dt, st.time);
     if (still() && !busy()) return false;
     renderer.render(scene, camera);
