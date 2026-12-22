@@ -44,7 +44,7 @@ scripts/cv/contenu.mjs     le texte du CV, en français et en anglais
 content/journal/           les notes du journal : fr/, en/, images/, trois modèles et le mode d'emploi (README.md)
 journal/, en/journal/      pages du journal, générées à chaque lancement de Vite (ignorées par Git : ne pas modifier)
 vercel.json                en-têtes de sécurité et de cache ; adresses toujours terminées par « / » (/en/, /journal/…) ; l'ancienne image de partage redirigée vers la nouvelle
-public/favicon.svg
+public/favicon.svg         icône d'onglet : « Si », avec le point ambre laissé par le curseur de l'intro
 public/icons.svg           les logos des outils (hero et compétences), une seule couleur, générés par scripts/icons.mjs
 public/og/                 image de partage (LinkedIn, messageries), 1200 × 630, avec le symbole en 3D
 public/posters/            affiches des vidéos de prototypes, posées à l'approche de leur carte (src/ui/posters.js)
