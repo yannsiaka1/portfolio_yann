@@ -33,6 +33,8 @@ site.config.js             l'adresse publique du site, écrite à un seul endroi
 scripts/check-i18n.mjs     compare la structure des deux pages (npm run check:i18n)
 scripts/verify.mjs         vérification complète, point par point (npm run verify)
 scripts/journal.mjs        journal : notes Markdown → pages, section de l'accueil, flux Atom (extension Vite)
+scripts/intro.mjs          intro « Siya » dans son propre fichier, chargé avant le script principal (extension Vite)
+scripts/intro-traces.py    contours des lettres de l'intro, tirés des polices du site (src/intro/traces.json)
 scripts/site.mjs           adresse du site dans les pages, sitemap.xml, robots.txt, page 404 (extension Vite)
 scripts/icons.mjs          génère public/icons.svg à partir de Simple Icons (mode d'emploi en tête du fichier)
 scripts/symbole.mjs        photographie la vraie scène 3D, thème sombre et thème clair : affiches du symbole et image de partage (npm run symbole)
@@ -55,13 +57,14 @@ src/
 ├── core/
 │   ├── env.js             préférences de l'appareil (souris, tactile, mouvement réduit), jetons, utilitaires DOM
 │   ├── state.js           état partagé avec la scène 3D, pause globale des animations, changement de thème
+│   ├── intro.js           promesse tenue quand l'intro laisse la place à la page
 │   ├── i18n.js            langue de la page, pour les textes écrits par les scripts : t({ fr, en })
 │   ├── gsap.js            GSAP + ScrollTrigger enregistrés une seule fois
 │   ├── scroll.js          défilement doux Lenis, synchronisé avec ScrollTrigger et avec le focus clavier
 │   ├── gpu.js             vraie carte graphique ou rendu par le processeur : testé avant de télécharger three.js
 │   └── text.js            découpe de texte et effet de brouillage « terminal »
 ├── ui/
-│   ├── nav.js             invite « yann@siaka:~/section$ », section en cours, menu mobile, ancres
+│   ├── nav.js             invite « siya:~/section$ », section en cours, menu mobile, ancres
 │   ├── cursor.js          curseur personnalisé et boutons magnétiques (souris seulement)
 │   ├── pause.js           bouton pause de toutes les animations
 │   ├── theme.js           thème clair ou sombre : réglage de l'appareil, bouton de la barre, choix mémorisé
@@ -70,6 +73,9 @@ src/
 │   ├── video.js           vidéo d'une ressource du journal : le lecteur YouTube remplace le lien au clic
 │   └── copy.js            bouton « Copier l'adresse » et son message
 ├── sections/              révélations, bandeau, projets (épinglés ou empilés, vidéo de l'ERP), compétences (six couches parcourues au défilement), méthode, contact, pied de page
+├── intro/
+│   ├── intro.js           intro « Siya » de la première visite, dessinée en SVG
+│   └── traces.json        contours des lettres, générés par scripts/intro-traces.py
 ├── hero/
 │   ├── scene.js           scène three.js : rendu, interactions, boucle d'animation
 │   ├── formations.js      les 7 symboles, décrits panneau par panneau
@@ -81,6 +87,7 @@ src/
     ├── components.css     bouton, lien, statut, outils, sur-titre, compteur, élément à filet, code, progression au défilement, formulaire, progression
     ├── chrome.css         curseur et grain
     ├── hero.css           hero (nom, outils, entrée en CSS) et scène 3D
+    ├── intro.css          couche de l'intro, et entrée du hero mise en attente pendant qu'elle joue
     ├── sections.css       bandeau, projets, à propos, compétences, méthode, parcours, contact, signature
     ├── journal.css        liste des notes (accueil et journal) et page d'une note
     └── journal-page.css   styles des pages du journal : les communs du site, plus journal.css
@@ -91,7 +98,7 @@ src/
 - **Deux pages, une structure** : le français à la racine (`index.html`), l'anglais dans `en/` (`en/index.html`). Mêmes balises, mêmes identifiants, mêmes classes ; seuls changent le texte, les attributs lisibles (`alt`, `aria-label`, `title`, valeurs des choix), la langue (`lang="fr-CA"` ou `lang="en-CA"`) et les chemins (`../` dans `en/`).
 - **Traduction faite à la main** : je traduis moi-même, sans traducteur automatique, en vérifiant les termes métier et techniques (récit utilisateur, idempotence, jalons, projet tutoré traduit par *capstone project*) et en suivant l'orthographe canadienne (*colour*, *modelling*, *traveller*). Les visiteurs anglophones lisent ainsi un texte juste au lieu d'une traduction automatique de la page française.
 - **Textes des scripts** (menu mobile, bouton pause, vidéos, formulaire, indications du symbole 3D, horloges) : ils suivent la langue de la page par `src/core/i18n.js`, écrits sous la forme `t({ fr: '…', en: '…' })`.
-- **Passer d'une langue à l'autre** : un bouton toujours visible dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent : « English » ou « Français » dès 1440 px, « EN » ou « FR » en dessous (le mot entier reste lu par les lecteurs d'écran). Aussi « English version » ou « Version française » dans le pied de page. Attributs `hreflang` et `lang` sur ces liens. Pour que la barre tienne sur une ligne à toutes les largeurs, l'invite se raccourcit dans les sections : « ~/section$ » entre 1024 et 1279 px (les liens du menu y sont aussi resserrés, comme entre 1280 et 1439 px) ; sur mobile, « yann:~/section$ » sous 480 px, « ~/section$ » sous 432 px, et sous 375 px le chemin le plus long se coupe (« ~/competen…$ ») plutôt que de faire passer la barre sur deux lignes. À l'accueil, elle reste « yann@siaka:~$ » (« yann:~$ » entre 1024 et 1279 px, et sous 375 px). Sous 336 px, le bouton de langue ne garde que son globe, dans un carré de 48 px.
+- **Passer d'une langue à l'autre** : un bouton toujours visible dans la barre, sur ordinateur comme sur mobile, avec un globe à l'accent : « English » ou « Français » dès 1440 px, « EN » ou « FR » en dessous (le mot entier reste lu par les lecteurs d'écran). Aussi « English version » ou « Version française » dans le pied de page. Attributs `hreflang` et `lang` sur ces liens. Pour que la barre tienne sur une ligne à toutes les largeurs, l'invite « siya:~/section$ » se raccourcit dans les sections : « ~/section$ » entre 1024 et 1279 px (les liens du menu y sont aussi resserrés, comme entre 1280 et 1439 px) et sous 432 px ; sous 375 px, le chemin le plus long se coupe (« ~/competen…$ ») plutôt que de faire passer la barre sur deux lignes. À l'accueil, elle reste « siya:~$ ». Sous 336 px, le bouton de langue ne garde que son globe, dans un carré de 48 px.
 - **Traducteurs automatiques** : `translate="no"` protège ce qui ne doit jamais être traduit. Il est posé sur les blocs (noms des projets, listes d'outils, extraits de code, invite de commande, adresses des maquettes, courriel, signature) et, dans le texte courant, sur chaque nom propre ou outil au nom de mot ordinaire, par un `<span translate="no">` (Precious, Glorious Hall, EasyTravel, Easy Life, Mobile Money, Vite, Render, Railway, Resend, Postman, Payhip, Flask, Laravel Sail, Search Console, GitHub Projects, IncH Class, World Education Services, le nom, les adresses de courriel). Une page traduite par Chrome ou Google Traduction dans une autre langue garde ces termes intacts. Limite : un texte alternatif (`alt`) ne peut pas être protégé en partie, un nom propre peut donc y être traduit.
 - **Modifier le contenu** : faire le même changement dans `index.html` et dans `en/index.html`, en protégeant les nouveaux noms propres de la même façon, puis lancer `npm run check:i18n`. Le script signale toute balise qui diffère et tout chemin de la page anglaise qui ne remonte pas d'un dossier (`../`).
 - **CV** : en français et en anglais, même mise en page et même contenu (voir [CV](#cv)). Chaque page propose d'abord celui de sa langue, puis l'autre.
@@ -159,11 +166,20 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 
 **Ajouter un symbole** : dans `src/hero/formations.js`, écrire une fonction qui renvoie une liste de panneaux (avec `bar`, `splitBar`, `cube` ou `slab`), puis l'ajouter au tableau `FORMS`. Le nombre de panneaux s'adapte tout seul au plus grand symbole.
 
+## Intro « Siya »
+
+À la première visite de l'accueil, le terminal tape `$ whoami` et le site répond « Siya » : le curseur ambre écrit le mot, saute et devient le point du « i ». Les lettres rejoignent ensuite le titre (« ya » ouvre « Yann », « Si » ouvre « Siaka ») et la page s'ouvre en cercle depuis ce point. Le titre est en place à 1,8 s, la page entière à 2,4 s.
+
+- **Quand elle joue** : une seule fois par navigateur (clé `intro` du stockage local), jamais avec « réduire les animations », jamais quand l'adresse vise une section (`/#contact`). Le script en ligne de `<head>` en décide avant le premier affichage. Un toucher, une touche ou la molette la passe ; « Rejouer l'intro », dans le pied de page, la relance.
+- **Ce qu'elle ne retarde pas** : la page est affichée dessous dès le premier instant. Les moteurs de recherche et les lecteurs d'écran ne l'attendent pas. Les sections et la scène 3D se préparent juste après, pour qu'elle reste fluide sur un téléphone moyen.
+- **Si le script n'arrive pas** : la couche disparaît d'elle-même après 4 s, et les sections démarrent au plus tard après 4,5 s.
+- **La modifier** : le déroulé est l'objet `T` de `src/intro/intro.js`, en millisecondes. Les couleurs viennent des jetons, dans les deux thèmes. Changer la police ou la graisse du nom demande de relancer `scripts/intro-traces.py`.
+
 ## Sections
 
 | Section | Contenu | Animation |
 | --- | --- | --- |
-| Barre | invite « yann@siaka:~/section$ » qui suit la section lue, langue, thème, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), « Me contacter » plein à l'accent ; sur mobile, langue, thème et Menu | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
+| Barre | invite « siya:~/section$ » qui suit la section lue, langue, thème, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), « Me contacter » plein à l'accent ; sur mobile, langue, thème et Menu | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
 | Hero | nom, rôle, quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA), une phrase et le slogan, « Voir les projets », CV en français et en anglais (celui de la langue de la page d'abord), GitHub, disponibilité, symbole 3D | chaque ligne monte à sa place en CSS, sans jamais être cachée ; symbole qui s'assemble |
 | Bandeau | les étapes, du problème à la maintenance | défilement infini qui suit la vitesse du scroll |
 | Compétences | six couches, de l'analyse du besoin à la mise en ligne ; pour chacune : les outils d'abord, une phrase, trois puces, ce que l'IA y fait et ce que je vérifie, un extrait de code au plus ; l'introduction nomme les méthodes de travail | on parcourt les couches au défilement, une par hauteur d'écran ; sur grand écran, la pile et la progression restent à l'écran et s'allument sur la couche lue ; un clic sur la pile mène à sa couche |

@@ -12,7 +12,7 @@ Pour moi, un portfolio de développeur est déjà une démonstration. Plutôt qu
 
 ## Un établi plutôt qu'une vitrine
 
-J'ai construit le site avec les objets de mon quotidien de développeur. L'invite de commande, en haut de la page, suit la section que vous lisez (`yann@siaka:~/projets$`). Ma méthode se lit comme un historique Git, et mon parcours comme un fichier CHANGELOG. L'idée : montrer ma façon de travailler autant que ce que j'ai livré.
+J'ai construit le site avec les objets de mon quotidien de développeur. L'invite de commande, en haut de la page, suit la section que vous lisez (`siya:~/projets$`). Ma méthode se lit comme un historique Git, et mon parcours comme un fichier CHANGELOG. L'idée : montrer ma façon de travailler autant que ce que j'ai livré.
 
 ## Mes outils
 

@@ -11,7 +11,24 @@ const SIGMA = 1.1; // largeur de la vague, en lettres
 const SWEEP = 2.8; // durée d'un passage, en secondes
 const REST = 1.2; // repos entre deux passages, en secondes
 
+/** « Rejouer l'intro » : caché sans JavaScript et avec « réduire les animations ». La page remonte, le focus la suit. */
+function initReplay() {
+  const item = $('#introReplay');
+  if (!item) return;
+  const sync = () => {
+    item.hidden = reduced();
+  };
+  sync();
+  motionQuery.addEventListener('change', sync);
+  $('button', item).addEventListener('click', () => {
+    window.dispatchEvent(new Event('pf:intro-play'));
+    const main = $('#main');
+    if (main) main.focus({ preventScroll: true });
+  });
+}
+
 export function initFooter() {
+  initReplay();
   const signature = $('#signature');
   if (!signature) return;
   const letters = [];
