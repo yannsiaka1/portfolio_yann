@@ -6,6 +6,10 @@ export const EVT_INTRO = 'pf:intro';
 export const EVT_PAUSE = 'pf:pause';
 /** Le thème vient de changer (bouton de la barre, ou réglage de l'appareil tant que le visiteur n'a pas choisi). */
 export const EVT_THEME = 'pf:theme';
+/** La section lue change ; detail : son identifiant. */
+export const EVT_SECTION = 'pf:section';
+/** Lancé sur le bouton d'une carte de projet : la demande s'ouvre sur ce modèle ; lancé sur le formulaire : sans modèle. */
+export const EVT_MODEL = 'pf:modele';
 
 export const state = {
   /** La scène 3D a rendu sa première image, ou a échoué (repli sans WebGL). */

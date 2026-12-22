@@ -3,6 +3,7 @@ import { $, $$ } from '../core/env.js';
 import { t } from '../core/i18n.js';
 import { scramble } from '../core/text.js';
 import { scrollToTarget, hasSmoothScroll } from '../core/scroll.js';
+import { EVT_SECTION } from '../core/state.js';
 
 export function initNav() {
   const header = $('.site-header');
@@ -68,6 +69,7 @@ export function initNav() {
   const prompt = $('.prompt');
   const sections = $$('[data-path]');
   let currentPath = null;
+  let currentId = null;
   let queued = false;
   const update = () => {
     queued = false;
@@ -83,6 +85,10 @@ export function initNav() {
       if (a.getAttribute('href') === id) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
+    if (section.id !== currentId) {
+      currentId = section.id;
+      window.dispatchEvent(new CustomEvent(EVT_SECTION, { detail: currentId }));
+    }
     const path = section.dataset.path || '~';
     if (path !== currentPath) {
       const first = currentPath === null;

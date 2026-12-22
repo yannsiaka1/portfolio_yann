@@ -2,17 +2,21 @@
 //
 //   1. construction        le site se construit, avec et sans les brouillons du journal
 //   2. deux langues        index.html et en/index.html gardent la même structure (scripts/check-i18n.mjs)
-//   3. référencement       chaque page a sa langue, son titre, sa description, son adresse canonique et un seul h1 ;
+//   3. demande de projet   le formulaire propose exactement les réponses que la fonction d'envoi accepte, et cette
+//                          fonction passe ses tests (npm test)
+//   4. référencement       chaque page a sa langue, son titre, sa description, son adresse canonique et un seul h1 ;
 //                          plan du site et robots.txt présents, aucun brouillon dans le plan, aucune adresse oubliée
-//   4. liens               chaque lien et chaque fichier visé par une page existe, chaque logo appelé existe
-//   5. sécurité            chaque script en ligne est autorisé par la politique de sécurité (vercel.json),
+//   5. liens               chaque lien et chaque fichier visé par une page existe, chaque logo appelé existe
+//   6. sécurité            chaque script en ligne est autorisé par la politique de sécurité (vercel.json),
 //                          aucun style en ligne (la politique les refuse)
-//   6. navigateur          sur le site servi avec les en-têtes de Vercel : aucune erreur ni violation de la
+//   7. navigateur          sur le site servi avec les en-têtes de Vercel : aucune erreur ni violation de la
 //                          politique de sécurité, aucun défilement horizontal de 320 à 2 560 px, aucune erreur
 //                          d'accessibilité (axe, WCAG 2.2 AA, et texte contrasté à 7:1, règle du projet) dans le thème
 //                          sombre comme dans le clair, barre sur une ligne, cibles de 48 px, un lien vers une section
 //                          ouvre la page sur elle, le bouton de thème change le thème et le retient, l'intro joue à la
-//                          première visite seulement, se passe d'un toucher et pose ses lettres sur celles du titre
+//                          première visite seulement, se passe d'un toucher et pose ses lettres sur celles du titre,
+//                          une demande de projet part d'une carte et arrive, avec ou sans JavaScript, et une panne de
+//                          l'envoi laisse la demande prête à partir par courriel
 //
 // Le navigateur utilisé est Google Chrome installé sur l'ordinateur (ou Edge) ; pour en choisir un autre :
 //   CHROME_PATH=/chemin/vers/chrome npm run verify
@@ -25,6 +29,7 @@ import { createRequire } from 'node:module';
 import { extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { CHOIX } from '../server/demande.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -69,7 +74,31 @@ try {
   fail('les pages française et anglaise n’ont plus la même structure', [String(err.stdout || err.message).trim()]);
 }
 
-/* ---------- 3. référencement ---------- */
+/* ---------- 3. demande de projet ---------- */
+title('Demande de projet');
+{
+  const problems = [];
+  for (const f of ['index.html', 'en/index.html']) {
+    const html = readFileSync(join(ROOT, f), 'utf8');
+    for (const name of ['besoin', 'besoins', 'contrat', 'delai']) {
+      const inPage = [...html.matchAll(new RegExp(`name="${name}" value="([^"]*)"`, 'g'))].map((m) => m[1]).join(', ');
+      const known = Object.keys(CHOIX[name]).join(', ');
+      if (inPage !== known) problems.push(`${f}, question « ${name} » : la page propose ${inPage || 'rien'} ; server/demande.js accepte ${known}`);
+    }
+    for (const [, model, need] of html.matchAll(/data-modele="([^"]*)" data-besoin="([^"]*)"/g)) {
+      if (!Object.hasOwn(CHOIX.modele, model) || !Object.hasOwn(CHOIX.besoin, need)) problems.push(`${f} : bouton « comme celui-ci » inconnu de server/demande.js (${model}, ${need})`);
+    }
+  }
+  if (problems.length) fail('le formulaire et la fonction d’envoi ne parlent plus des mêmes réponses', problems);
+  try {
+    execFileSync(process.execPath, ['--test', 'tests/demande.test.js'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+  } catch (err) {
+    fail('la fonction d’envoi (api/demande.js) ne passe plus ses tests : lancer npm test', String(err.stdout || err.message).split('\n').filter((l) => /^\s*(not ok|✖)/.test(l)));
+  }
+  ok('le formulaire et la fonction d’envoi acceptent les mêmes réponses ; la fonction passe ses tests');
+}
+
+/* ---------- 4. référencement ---------- */
 title('Référencement');
 const htmlFiles = (dir) => files(dir).filter((f) => f.endsWith('.html'));
 const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
@@ -104,7 +133,7 @@ const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
   ok('sitemap.xml et robots.txt présents, sans brouillon');
 }
 
-/* ---------- 4. liens ---------- */
+/* ---------- 5. liens ---------- */
 title('Liens et fichiers');
 {
   const problems = [];
@@ -133,7 +162,7 @@ title('Liens et fichiers');
   ok('chaque lien interne, fichier et logo appelé par les pages existe');
 }
 
-/* ---------- 5. sécurité ---------- */
+/* ---------- 6. sécurité ---------- */
 title('Politique de sécurité');
 const vercel = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
 {
@@ -159,7 +188,7 @@ const vercel = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
   ok('chaque script en ligne est autorisé par son empreinte, aucun style ni gestionnaire en ligne');
 }
 
-/* ---------- 6. navigateur ---------- */
+/* ---------- 7. navigateur ---------- */
 title('Dans le navigateur');
 let chromium;
 let axeSource;
@@ -173,8 +202,30 @@ try {
 // le site construit avec les brouillons, servi avec les en-têtes de vercel.json, comme sur Vercel
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json' };
 const rules = vercel.headers.map((h) => ({ re: new RegExp(`^${h.source.replace(/\(\.\*\)/g, '.*')}$`), headers: h.headers }));
+// la fonction d'envoi répond à côté des pages, comme sur Vercel ; Resend, lui, est remplacé par cette fausse réponse :
+// rien ne sort de l'ordinateur
+const { default: demande } = await import('../api/demande.js');
+Object.assign(process.env, { RESEND_API_KEY: 'essai', DEMANDE_DE: 'Essai <essai@exemple.com>', DEMANDE_A: 'essai@exemple.com' });
+const resend = { status: 200, sent: [] };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => {
+  if (!String(url).startsWith('https://api.resend.com/')) return realFetch(url, options);
+  if (resend.status === 200) resend.sent.push(JSON.parse(options.body));
+  return new Response('{}', { status: resend.status });
+};
+async function answer(req, res) {
+  const body = [];
+  for await (const chunk of req) body.push(chunk);
+  const r = await demande.fetch(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: req.headers, ...(body.length ? { body: Buffer.concat(body) } : {}) }));
+  res.writeHead(r.status, Object.fromEntries(r.headers));
+  res.end(await r.text());
+}
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://local').pathname);
+  if (path === '/api/demande/') {
+    answer(req, res);
+    return;
+  }
   let file = resolve(DRAFTS, `.${path}`);
   if (!file.startsWith(DRAFTS)) {
     res.writeHead(403).end();
@@ -494,6 +545,127 @@ try {
   }
   if (problems.length) fail('intro de la première visite', problems);
   ok('l’intro joue à la première visite seulement, se pose sur le titre, se passe d’un geste et se rejoue depuis le pied de page');
+
+  // g) demande de projet : au doigt, d'une carte jusqu'à l'envoi ; à la souris, par le bouton de la barre devant un
+  //    projet, avec une panne de l'envoi ; par un lien de prospection ; puis sans JavaScript
+  const request = (page) =>
+    page.evaluate(() => {
+      const shown = (id) => !document.getElementById(id).hidden;
+      return {
+        step: [...document.querySelectorAll('.demande__step')].filter((s) => !s.hidden).map((s) => s.dataset.step).join(', '),
+        model: shown('demandeModel') ? document.getElementById('demandeModelName').textContent : '',
+        rescue: shown('demandeRescue'),
+        done: shown('demandeDone'),
+        dock: document.getElementById('dock').classList.contains('is-on'),
+        errors: [...document.querySelectorAll('.demande .field__error')].filter((e) => e.textContent).length,
+      };
+    });
+  const visit = async (path, { width, height, ...options }) => {
+    const context = await browser.newContext({ viewport: { width, height }, ...options });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => problems.push(`${path} à ${width} px : ${e.message}`));
+    if (options.javaScriptEnabled !== false) await page.addInitScript(() => localStorage.setItem('intro', '1'));
+    await page.goto(origin + path, { waitUntil: 'networkidle' });
+    return page;
+  };
+  {
+    const page = await visit('/', { width: 390, height: 844, isMobile: true, hasTouch: true });
+    const model = page.locator('[data-modele="precious"]');
+    await model.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    if (!(await request(page)).dock) problems.push('téléphone : la barre du pouce n’apparaît pas devant les projets');
+    await model.tap();
+    await page.waitForTimeout(1200);
+    const start = await request(page);
+    if (start.step !== 'besoins' || start.model !== 'Precious') problems.push(`téléphone : « Un site comme celui-ci » ouvre l’étape « ${start.step} » sur le modèle « ${start.model} » (attendu : besoins, Precious)`);
+    if (start.dock) problems.push('téléphone : la barre du pouce couvre le formulaire');
+    await page.locator('[name="besoins"][value="reservation"]').tap();
+    await page.tap('#demandeNext');
+    await page.locator('[name="delai"][value="mois"]').tap();
+    await page.tap('#demandeNext');
+    await page.tap('#demandeNext');
+    if ((await request(page)).errors !== 2) problems.push('téléphone : une demande sans nom ni courriel ne signale pas ses deux champs');
+    await page.fill('#f-nom', 'Awa Essai');
+    await page.fill('#f-courriel', 'awa@exemple.com');
+    await page.tap('#demandeNext');
+    await page.waitForFunction(() => !document.getElementById('demandeDone').hidden, null, { timeout: 5000 }).catch(() => {});
+    const [mail] = resend.sent;
+    if (!(await request(page)).done || resend.sent.length !== 1) problems.push(`téléphone : la demande n’arrive pas (${resend.sent.length} courriel envoyé)`);
+    else if (mail.subject !== 'Site vitrine (modèle Precious), de la part de Awa Essai' || mail.reply_to !== 'awa@exemple.com' || !/Réservation ou rendez-vous/.test(mail.text)) problems.push(`téléphone : le courriel reçu n’est pas celui attendu (${mail.subject})`);
+    // une deuxième demande, juste après la première, depuis une autre carte
+    await page.locator('[data-modele="glorious-hall"]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page.locator('[data-modele="glorious-hall"]').tap();
+    await page.waitForTimeout(1200);
+    const second = await request(page);
+    const kind = await page.evaluate(() => document.querySelector('[name="besoin"]:checked')?.value);
+    if (second.done || second.step !== 'besoins' || second.model !== 'Glorious Hall' || kind !== 'vitrine') problems.push(`téléphone : après un envoi, une deuxième demande s’ouvre à l’étape « ${second.step} » sur le modèle « ${second.model} » (${kind})`);
+    await page.context().close();
+  }
+  {
+    const page = await visit('/', { width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.tap('.menu-toggle');
+    await page.waitForTimeout(300);
+    await page.tap('#navCta');
+    await page.waitForTimeout(1800);
+    const at = await page.evaluate(() => ({ open: document.querySelector('.site-header').classList.contains('is-open'), top: Math.round(document.getElementById('contact').getBoundingClientRect().top) }));
+    if (at.open || at.top < 0 || at.top > 130) problems.push(`téléphone : « Me contacter » laisse le menu ${at.open ? 'ouvert' : 'fermé'} et la section Contact à ${at.top} px du haut`);
+    // la demande vient de partir : la barre du pouce rouvre le formulaire et y mène
+    await page.evaluate(() => {
+      document.getElementById('contactForm').hidden = true;
+      document.getElementById('demandeDone').hidden = false;
+      document.getElementById('parcours').scrollIntoView({ behavior: 'instant' });
+    });
+    await page.waitForTimeout(900);
+    await page.tap('.dock__main');
+    await page.waitForTimeout(1800);
+    const again = await page.evaluate(() => ({ hidden: document.getElementById('contactForm').hidden, top: Math.round(document.getElementById('contactForm').getBoundingClientRect().top) }));
+    if (again.hidden || again.top < 0 || again.top > 130) problems.push(`téléphone : après un envoi, « Décrire mon projet » mène à ${again.top} px d’un formulaire ${again.hidden ? 'caché' : 'visible'}`);
+    await page.context().close();
+  }
+  {
+    resend.status = 500;
+    const errors = console.error;
+    console.error = () => {}; // la fonction signale la panne dans les journaux de Vercel ; ici, elle est voulue
+    const page = await visit('/en/#projets', { width: 1440, height: 900 });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.scrollBy(0, innerHeight / 2));
+    await page.waitForTimeout(800);
+    if (!(await page.evaluate(() => document.getElementById('navCta').classList.contains('is-swapped')))) problems.push('ordinateur : le bouton de la barre ne change pas devant les projets');
+    await page.click('#navCta');
+    await page.waitForTimeout(1500);
+    const start = await request(page);
+    if (start.step !== 'besoins' || !start.model) problems.push(`ordinateur : le bouton de la barre ouvre l’étape « ${start.step} » sur le modèle « ${start.model} »`);
+    await page.click('#demandeNext');
+    await page.click('#demandeNext');
+    await page.fill('#f-nom', 'Lea');
+    await page.fill('#f-courriel', 'lea@example.com');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.getElementById('demandeRescue').hidden, null, { timeout: 5000 }).catch(() => {});
+    const mailto = decodeURIComponent((await page.getAttribute('#demandeMail', 'href')) || '');
+    if (!(await request(page)).rescue || !/lea@example\.com/.test(mailto)) problems.push('ordinateur : une panne de l’envoi ne propose pas la même demande par courriel');
+    await page.context().close();
+    console.error = errors;
+    resend.status = 200;
+  }
+  {
+    const page = await visit('/?modele=easytravel#contact', { width: 1440, height: 900 });
+    const start = await request(page);
+    if (start.step !== 'besoins' || start.model !== 'EasyTravel') problems.push(`le lien ?modele=easytravel#contact ouvre l’étape « ${start.step} » sur le modèle « ${start.model} »`);
+    await page.context().close();
+  }
+  {
+    const page = await visit('/en/', { width: 390, height: 844, javaScriptEnabled: false });
+    await page.locator('[name="besoin"][value="refonte"]').check();
+    await page.fill('#f-nom', 'Awa');
+    await page.fill('#f-courriel', 'awa@example.com');
+    await Promise.all([page.waitForNavigation(), page.click('#demandeNext')]);
+    const heading = await page.locator('h1').textContent();
+    if (heading !== 'Request sent' || resend.sent.length !== 2) problems.push(`sans JavaScript, le formulaire n’envoie pas la demande (« ${heading} »)`);
+    await page.context().close();
+  }
+  if (problems.length) fail('demande de projet', problems);
+  ok('une demande part d’une carte ou de la barre et arrive ; une panne la laisse prête à partir par courriel ; sans JavaScript aussi');
 } finally {
   await browser.close();
   server.close();

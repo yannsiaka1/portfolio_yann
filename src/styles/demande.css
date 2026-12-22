@@ -1,0 +1,216 @@
+/* Demande de projet : le formulaire guidé de la section Contact, et la barre du pouce sur téléphone et tablette. */
+
+/* ---------- une question à la fois ---------- */
+.contact__main {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.demande__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* le nom du formulaire reste discret : c'est la question qui compte */
+.demande__title,
+.demande__count {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.demande__title {
+  font-weight: var(--fw-semibold);
+  font-stretch: normal;
+}
+
+.demande__count {
+  font-family: var(--font-code);
+}
+
+/* quatre traits, un par étape : ils s'allument à mesure que l'on avance */
+.demande__bar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+}
+
+.demande__bar i {
+  height: var(--stroke-strong);
+  background: linear-gradient(var(--accent), var(--accent)) left / 0% 100% no-repeat var(--line-strong);
+  transition: background-size var(--slow) var(--ease-expo);
+}
+
+.demande__bar i.is-on {
+  background-size: 100% 100%;
+}
+
+.demande__step {
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.demande__question {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-heading);
+  font-stretch: var(--stretch-heading);
+  letter-spacing: var(--ls-title);
+  outline: none; /* reçoit le focus à chaque étape, pour que la question soit lue ; ce n'est pas une commande */
+}
+
+.demande__step--fields {
+  gap: var(--space-3);
+}
+
+/* l'étape suivante arrive par la droite, la précédente par la gauche */
+.demande__step.is-next {
+  animation: demande-in var(--slow) var(--ease-expo);
+}
+
+.demande__step.is-back {
+  --from: calc(var(--space-4) * -1);
+
+  animation: demande-in var(--slow) var(--ease-expo);
+}
+
+@keyframes demande-in {
+  from {
+    transform: translateX(var(--from, var(--space-4)));
+    opacity: 0;
+  }
+}
+
+.demande__model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.demande__model strong {
+  color: var(--text);
+}
+
+.demande__model .link {
+  min-height: var(--target);
+  font-weight: var(--fw-semibold);
+}
+
+.demande__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.demande__foot .btn[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+/* champ piège pour les robots : hors de l'écran, du clavier et des lecteurs d'écran */
+.demande__trap {
+  position: absolute;
+  left: -999rem;
+}
+
+/* la ligne d'état garde sa place, sans creuser l'écart entre les boutons et la note */
+.demande .form__status {
+  margin-block: calc(var(--space-1) * -1);
+}
+
+.demande__privacy {
+  max-width: var(--measure);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+
+.demande__rescue,
+.demande__done {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-media);
+  outline: none;
+}
+
+.demande__done strong {
+  overflow-wrap: anywhere;
+}
+
+/* la hauteur ne change pas d'une question à l'autre : les boutons restent sous le curseur */
+@media (min-width: 48rem) {
+  .js .demande__step {
+    min-height: 15rem;
+  }
+
+  .js .demande__step--fields {
+    min-height: 0;
+  }
+}
+
+/* ---------- barre du pouce ---------- */
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-dock);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--dock-h);
+  padding: 0 max(var(--space-1), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(var(--space-1), env(safe-area-inset-left, 0px));
+  border-top: var(--stroke) solid var(--line);
+  background: var(--bg);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform var(--slow) var(--ease-expo),
+    visibility 0s var(--slow);
+}
+
+.dock.is-on {
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.dock__link {
+  display: grid;
+  place-items: center;
+  min-height: var(--target);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+@media (max-width: 63.99rem) {
+  /* un élément qui reçoit le focus n'arrive pas sous la barre du pouce */
+  html {
+    scroll-padding-bottom: calc(var(--dock-h) + var(--space-2));
+  }
+}
+
+@media (min-width: 64rem) {
+  .dock {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demande__bar i,
+  .dock {
+    transition: none;
+  }
+}

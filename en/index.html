@@ -63,7 +63,7 @@
         <!-- journal:start --><li><a class="site-nav__link" href="#journal">Journal</a></li><!-- journal:end -->
         <li><a class="site-nav__link" href="#a-propos">About</a></li>
       </ul>
-      <a class="btn btn--primary site-nav__cta magnetic" href="#contact">Contact me</a>
+      <a class="btn btn--primary site-nav__cta magnetic" id="navCta" href="#contact"><span class="swap"><span class="swap__item">Contact me</span><span class="swap__item">One like this</span></span></a>
     </nav>
   </div>
 </header>
@@ -333,6 +333,7 @@
                   <li>Figma</li><li>Vite</li><li>React</li><li>Tailwind</li><li>Vercel</li><li>Resend</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="precious" data-besoin="vitrine">A site like this one</a>
                   <a class="btn btn--secondary ext magnetic" href="https://precious-jus.com/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (<span translate="no">Precious</span>, new tab)</span></a>
                 </div>
               </div>
@@ -375,6 +376,7 @@
                   <li>React</li><li>TypeScript</li><li>Tailwind</li><li>Vercel</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="glorious-hall" data-besoin="vitrine">A site like this one</a>
                   <a class="btn btn--secondary ext magnetic" href="https://glorious-hall-4wah.vercel.app/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (<span translate="no">Glorious Hall</span>, new tab)</span></a>
                 </div>
               </div>
@@ -418,6 +420,7 @@
                   <li>Python</li><li>Django</li><li>SQLite</li><li>WhiteNoise</li><li>PythonAnywhere</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="lynx-eyes" data-besoin="vitrine">A site like this one</a>
                   <a class="btn btn--secondary ext magnetic" href="https://yannsiaka1.pythonanywhere.com/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (<span translate="no">Lynx Eyes Basketball</span>, under construction, new tab)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/lynx-eyes-basketball" target="_blank" rel="noopener">Website code<span class="sr-only"> (<span translate="no">Lynx Eyes Basketball</span>, new tab)</span></a>
                 </div>
@@ -461,6 +464,7 @@
                   <li>React</li><li>Vite</li><li>Laravel</li><li>PostgreSQL</li><li>Tailwind</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="easytravel" data-besoin="application">A site like this one</a>
                   <a class="btn btn--secondary ext magnetic" href="https://easytravel-front-wine.vercel.app/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (<span translate="no">EasyTravel</span>, new tab)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/easytravel-front" target="_blank" rel="noopener">Front-end code<span class="sr-only"> (<span translate="no">EasyTravel</span>, new tab)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/easytravel-back" target="_blank" rel="noopener">API code<span class="sr-only"> (<span translate="no">EasyTravel</span>, new tab)</span></a>
@@ -574,6 +578,7 @@
                   <li>Figma</li><li>React</li><li>Laravel</li><li>Tailwind</li><li>DaisyUI</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="erp" data-besoin="application">A project like this one</a>
                   <a class="btn btn--secondary ext magnetic" href="https://projet-tutore-front.vercel.app/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (IUT ERP, new tab)</span></a>
                   <a class="link link--standalone ext" href="https://www.figma.com/proto/7nfi85vIzlb9tWb1Ba9PSs?node-id=26-330&amp;starting-point-node-id=8%3A2&amp;locale=en" target="_blank" rel="noopener">View the prototype<span class="sr-only"> (IUT ERP, Figma, new tab)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/projet-tutore-front" target="_blank" rel="noopener">Front-end code<span class="sr-only"> (IUT ERP, new tab)</span></a>
@@ -836,46 +841,109 @@
       <div class="section-head">
         <p class="eyebrow" id="contact-label">Contact</p>
         <h2 id="contact-title" data-reveal="words">Let’s build <em>what’s next.</em></h2>
-        <p class="section-head__intro">A job, a contract or a project in mind? Describe what you need in a few lines: your email app will open with the message ready to send.</p>
+        <p class="section-head__intro">A job, a contract or a project in mind? Four short questions, and your request lands in my inbox.</p>
       </div>
       <div class="contact">
-        <form class="form" id="contactForm" novalidate aria-labelledby="form-title">
-          <h3 id="form-title">Prepare a message</h3>
-          <div class="field" id="field-nom">
-            <label class="field__label" for="f-nom">Your name</label>
-            <input class="field__input" id="f-nom" name="nom" type="text" autocomplete="name" required aria-describedby="err-nom">
-            <p class="field__error" id="err-nom"></p>
+        <div class="contact__main">
+        <!-- Une question à la fois (src/sections/contact.js). Sans JavaScript, tout s'affiche et le formulaire s'envoie tel quel. -->
+        <form class="form demande" id="contactForm" action="/api/demande/" method="post" aria-labelledby="form-title">
+          <div class="demande__head">
+            <h3 class="demande__title" id="form-title">Describe my project</h3>
+            <p class="demande__count" id="demandeCount" hidden>Step 1 of 4</p>
+            <p class="demande__bar" id="demandeBar" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></p>
           </div>
-          <div class="field" id="field-courriel">
-            <label class="field__label" for="f-courriel">Your email</label>
-            <input class="field__input" id="f-courriel" name="courriel" type="email" autocomplete="email" required aria-describedby="err-courriel">
-            <p class="field__error" id="err-courriel"></p>
-          </div>
-          <fieldset class="field">
-            <legend class="field__label">What you need</legend>
+          <fieldset class="field demande__step" data-step="besoin">
+            <legend class="demande__question" tabindex="-1">What is your project?</legend>
             <div class="chips">
-              <label class="chip"><input type="radio" name="besoin" id="b-poste" value="Job or internship" checked><span>Job or internship</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-vitrine" value="Brochure website"><span>Brochure website</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-app" value="Web application"><span>Web application</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-api" value="API or back end"><span>API or back end</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-autre" value="Other"><span>Other</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="vitrine" required aria-describedby="err-besoin"><span>Brochure website</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="boutique" required aria-describedby="err-besoin"><span>Online store</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="application" required aria-describedby="err-besoin"><span>Web application</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="refonte" required aria-describedby="err-besoin"><span>Website redesign</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="api" required aria-describedby="err-besoin"><span>API or back end</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="poste" required aria-describedby="err-besoin"><span>Job or internship</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="autre" required aria-describedby="err-besoin"><span>Something else</span></label>
+            </div>
+            <p class="field__error" id="err-besoin"></p>
+          </fieldset>
+          <fieldset class="field demande__step" data-step="besoins" data-pour="projet">
+            <legend class="demande__question" tabindex="-1">What do you need?</legend>
+            <p class="field__hint">Choose as many as you like.</p>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="besoins" value="reservation"><span>Bookings or appointments</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="paiement"><span>Online payment</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="espace"><span>Client area</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="tableau"><span>Dashboard</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="langues"><span>French and English</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="google"><span>Being found on Google</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="contenu"><span>Text and photos</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="inconnu"><span>I don’t know yet</span></label>
             </div>
           </fieldset>
-          <div class="field" id="field-message">
-            <label class="field__label" for="f-message">Your message</label>
-            <textarea class="field__input" id="f-message" name="message" rows="5" required aria-describedby="msg-count err-message"></textarea>
-            <p class="field__hint" id="msg-count">0 characters, 20 minimum</p>
-            <p class="field__error" id="err-message"></p>
-          </div>
-          <div class="form__foot">
-            <button class="btn btn--primary magnetic" type="submit">Prepare the email</button>
+          <fieldset class="field demande__step" data-step="besoins" data-pour="poste">
+            <legend class="demande__question" tabindex="-1">For a job: what type of contract?</legend>
+            <p class="field__hint">Choose as many as you like.</p>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="contrat" value="plein"><span>Full time</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="partiel"><span>Part time</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="mission"><span>Contract or freelance</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="stage"><span>Internship</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field demande__step" data-step="delai">
+            <legend class="demande__question" tabindex="-1">When do you need it?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="delai" value="vite"><span>As soon as possible</span></label>
+              <label class="chip"><input type="radio" name="delai" value="mois"><span>Within a month</span></label>
+              <label class="chip"><input type="radio" name="delai" value="trimestre"><span>Within three months</span></label>
+              <label class="chip"><input type="radio" name="delai" value="libre"><span>No set date</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field demande__step demande__step--fields" data-step="coordonnees">
+            <legend class="demande__question" tabindex="-1">Where can I reply?</legend>
+            <div class="field" id="field-nom">
+              <label class="field__label" for="f-nom">Your name</label>
+              <input class="field__input" id="f-nom" name="nom" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-nom">
+              <p class="field__error" id="err-nom"></p>
+            </div>
+            <div class="field" id="field-courriel">
+              <label class="field__label" for="f-courriel">Your email</label>
+              <input class="field__input" id="f-courriel" name="courriel" type="email" autocomplete="email" maxlength="254" required aria-describedby="err-courriel">
+              <p class="field__error" id="err-courriel"></p>
+            </div>
+            <div class="field" id="field-message">
+              <label class="field__label" for="f-message">Anything to add? (optional)</label>
+              <textarea class="field__input" id="f-message" name="message" rows="4" maxlength="3000" aria-describedby="hint-message"></textarea>
+              <p class="field__hint" id="hint-message">Your website address, an example you like, the role to fill…</p>
+            </div>
+          </fieldset>
+          <p class="demande__trap" aria-hidden="true"><label for="f-site">Leave this field empty</label><input id="f-site" name="site_web" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></p>
+          <input type="hidden" name="modele" id="f-modele" value="">
+          <input type="hidden" name="langue" value="en">
+          <p class="demande__model" id="demandeModel" hidden><span>Modelled on <strong id="demandeModelName" translate="no"></strong></span><button class="link" type="button" id="demandeModelClear">Remove</button></p>
+          <div class="form__foot demande__foot">
+            <button class="btn btn--secondary" type="button" id="demandeBack" hidden>Back</button>
+            <button class="btn btn--primary magnetic" type="submit" id="demandeNext">Send the request</button>
           </div>
           <p class="form__status" id="form-status" role="status"></p>
+          <div class="demande__rescue" id="demandeRescue" tabindex="-1" hidden>
+            <p>Sending did not work, but your request is ready. All that’s left is to send it from your own email.</p>
+            <div class="contact__actions">
+              <a class="btn btn--primary" id="demandeMail" href="mailto:yannsiaka1@gmail.com">Open my email</a>
+              <button class="btn btn--secondary" type="button" id="demandeCopy">Copy the request</button>
+            </div>
+          </div>
+          <p class="demande__privacy">Your answers are only used to reply to you: they reach me by email, through the sending service <span translate="no">Resend</span>, and are not kept on the site.</p>
         </form>
+        <div class="demande__done" id="demandeDone" tabindex="-1" hidden>
+          <h3>Request sent</h3>
+          <p>Thank you. I will reply by email, at <strong id="demandeDoneTo" translate="no"></strong></p>
+          <button class="btn btn--secondary" type="button" id="demandeAgain">Write another request</button>
+        </div>
+        </div>
 
         <div class="contact__side">
           <div class="preview" aria-hidden="true">
-            <p class="preview__bar"><code translate="no">email.json</code><span>Live preview</span></p>
+            <p class="preview__bar"><code translate="no">POST /api/demande/</code><span>Live preview</span></p>
             <pre class="preview__body" id="previewBody" translate="no"></pre>
           </div>
           <div class="contact__direct">
@@ -896,6 +964,13 @@
     </div>
   </section>
 </main>
+
+<!-- ============ BARRE DU POUCE (téléphone et tablette) ============ -->
+<nav class="dock" id="dock" aria-label="Quick access" hidden>
+  <a class="dock__link" href="#projets">Projects</a>
+  <a class="btn btn--primary dock__main" href="#contactForm">Describe my project</a>
+  <a class="dock__link" href="mailto:yannsiaka1@gmail.com">Email</a>
+</nav>
 
 <footer class="site-footer">
   <div class="container">

@@ -127,9 +127,11 @@
   --radius-phone: 1rem; /* 16 px : capture mobile, couches de la pile */
   --radius-code: 0.5rem; /* 8 px : extraits de code, champs */
   --radius-pill: 999px; /* boutons */
+  --dock-h: 4.5rem; /* 72 px : barre du pouce, sous 1024 px */
   --radius-card: 1.5rem; /* 24 px : cartes des projets et des repères */
   --dot: 0.5rem; /* 8 px : pastille de statut */
   --z-raised: 1; /* sections et texte du hero, au-dessus de la scène 3D */
+  --z-dock: 15; /* barre du pouce, sous la barre et son menu */
   --z-header: 20;
   --z-skip: 30;
   --z-intro: 34; /* intro « Siya » : au-dessus de la barre, sous le grain, qui reste le même du début à la fin */

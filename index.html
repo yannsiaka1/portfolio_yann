@@ -63,7 +63,7 @@
         <!-- journal:start --><li><a class="site-nav__link" href="#journal">Journal</a></li><!-- journal:end -->
         <li><a class="site-nav__link" href="#a-propos">À propos</a></li>
       </ul>
-      <a class="btn btn--primary site-nav__cta magnetic" href="#contact">Me contacter</a>
+      <a class="btn btn--primary site-nav__cta magnetic" id="navCta" href="#contact"><span class="swap"><span class="swap__item">Me contacter</span><span class="swap__item">Un site pareil</span></span></a>
     </nav>
   </div>
 </header>
@@ -333,6 +333,7 @@
                   <li>Figma</li><li>Vite</li><li>React</li><li>Tailwind</li><li>Vercel</li><li>Resend</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="precious" data-besoin="vitrine">Un site comme celui-ci</a>
                   <a class="btn btn--secondary ext magnetic" href="https://precious-jus.com/" target="_blank" rel="noopener">Voir le site<span class="sr-only"> <span translate="no">Precious</span> (nouvel onglet)</span></a>
                 </div>
               </div>
@@ -375,6 +376,7 @@
                   <li>React</li><li>TypeScript</li><li>Tailwind</li><li>Vercel</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="glorious-hall" data-besoin="vitrine">Un site comme celui-ci</a>
                   <a class="btn btn--secondary ext magnetic" href="https://glorious-hall-4wah.vercel.app/" target="_blank" rel="noopener">Voir le site<span class="sr-only"> <span translate="no">Glorious Hall</span> (nouvel onglet)</span></a>
                 </div>
               </div>
@@ -418,6 +420,7 @@
                   <li>Python</li><li>Django</li><li>SQLite</li><li>WhiteNoise</li><li>PythonAnywhere</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="lynx-eyes" data-besoin="vitrine">Un site comme celui-ci</a>
                   <a class="btn btn--secondary ext magnetic" href="https://yannsiaka1.pythonanywhere.com/" target="_blank" rel="noopener">Voir le site<span class="sr-only"> <span translate="no">Lynx Eyes Basketball</span>, en construction (nouvel onglet)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/lynx-eyes-basketball" target="_blank" rel="noopener">Code du site<span class="sr-only"> <span translate="no">Lynx Eyes Basketball</span> (nouvel onglet)</span></a>
                 </div>
@@ -461,6 +464,7 @@
                   <li>React</li><li>Vite</li><li>Laravel</li><li>PostgreSQL</li><li>Tailwind</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="easytravel" data-besoin="application">Un site comme celui-ci</a>
                   <a class="btn btn--secondary ext magnetic" href="https://easytravel-front-wine.vercel.app/" target="_blank" rel="noopener">Voir le site<span class="sr-only"> <span translate="no">EasyTravel</span> (nouvel onglet)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/easytravel-front" target="_blank" rel="noopener">Code de l’interface<span class="sr-only"> <span translate="no">EasyTravel</span> (nouvel onglet)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/easytravel-back" target="_blank" rel="noopener">Code de l’API<span class="sr-only"> <span translate="no">EasyTravel</span> (nouvel onglet)</span></a>
@@ -574,6 +578,7 @@
                   <li>Figma</li><li>React</li><li>Laravel</li><li>Tailwind</li><li>DaisyUI</li>
                 </ul>
                 <div class="card__links">
+                  <a class="btn btn--primary magnetic" href="#contactForm" data-modele="erp" data-besoin="application">Un projet comme celui-ci</a>
                   <a class="btn btn--secondary ext magnetic" href="https://projet-tutore-front.vercel.app/" target="_blank" rel="noopener">Voir le site<span class="sr-only"> de l’ERP (nouvel onglet)</span></a>
                   <a class="link link--standalone ext" href="https://www.figma.com/proto/7nfi85vIzlb9tWb1Ba9PSs?node-id=26-330&amp;starting-point-node-id=8%3A2&amp;locale=en" target="_blank" rel="noopener">Voir le prototype<span class="sr-only"> de l’ERP dans Figma (nouvel onglet)</span></a>
                   <a class="link link--standalone ext" href="https://github.com/yannsiaka1/projet-tutore-front" target="_blank" rel="noopener">Code de l’interface<span class="sr-only"> de l’ERP (nouvel onglet)</span></a>
@@ -836,46 +841,109 @@
       <div class="section-head">
         <p class="eyebrow" id="contact-label">Contact</p>
         <h2 id="contact-title" data-reveal="words">Construisons <em>la suite.</em></h2>
-        <p class="section-head__intro">Un poste, une mission ou un projet en tête? Décrivez votre besoin en quelques lignes&nbsp;: votre logiciel de courriel s’ouvrira avec le message prêt à partir.</p>
+        <p class="section-head__intro">Un poste, une mission ou un projet en tête? Quatre questions courtes, et votre demande arrive dans ma boîte de réception.</p>
       </div>
       <div class="contact">
-        <form class="form" id="contactForm" novalidate aria-labelledby="form-title">
-          <h3 id="form-title">Préparer un message</h3>
-          <div class="field" id="field-nom">
-            <label class="field__label" for="f-nom">Votre nom</label>
-            <input class="field__input" id="f-nom" name="nom" type="text" autocomplete="name" required aria-describedby="err-nom">
-            <p class="field__error" id="err-nom"></p>
+        <div class="contact__main">
+        <!-- Une question à la fois (src/sections/contact.js). Sans JavaScript, tout s'affiche et le formulaire s'envoie tel quel. -->
+        <form class="form demande" id="contactForm" action="/api/demande/" method="post" aria-labelledby="form-title">
+          <div class="demande__head">
+            <h3 class="demande__title" id="form-title">Décrire mon projet</h3>
+            <p class="demande__count" id="demandeCount" hidden>Étape 1 sur 4</p>
+            <p class="demande__bar" id="demandeBar" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></p>
           </div>
-          <div class="field" id="field-courriel">
-            <label class="field__label" for="f-courriel">Votre courriel</label>
-            <input class="field__input" id="f-courriel" name="courriel" type="email" autocomplete="email" required aria-describedby="err-courriel">
-            <p class="field__error" id="err-courriel"></p>
-          </div>
-          <fieldset class="field">
-            <legend class="field__label">Votre besoin</legend>
+          <fieldset class="field demande__step" data-step="besoin">
+            <legend class="demande__question" tabindex="-1">Quel est votre projet?</legend>
             <div class="chips">
-              <label class="chip"><input type="radio" name="besoin" id="b-poste" value="Poste ou stage" checked><span>Poste ou stage</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-vitrine" value="Site vitrine"><span>Site vitrine</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-app" value="Application web"><span>Application web</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-api" value="API ou back-end"><span>API ou back-end</span></label>
-              <label class="chip"><input type="radio" name="besoin" id="b-autre" value="Autre"><span>Autre</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="vitrine" required aria-describedby="err-besoin"><span>Site vitrine</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="boutique" required aria-describedby="err-besoin"><span>Boutique en ligne</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="application" required aria-describedby="err-besoin"><span>Application web</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="refonte" required aria-describedby="err-besoin"><span>Refonte d’un site</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="api" required aria-describedby="err-besoin"><span>API ou back-end</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="poste" required aria-describedby="err-besoin"><span>Poste ou stage</span></label>
+              <label class="chip"><input type="radio" name="besoin" value="autre" required aria-describedby="err-besoin"><span>Autre</span></label>
+            </div>
+            <p class="field__error" id="err-besoin"></p>
+          </fieldset>
+          <fieldset class="field demande__step" data-step="besoins" data-pour="projet">
+            <legend class="demande__question" tabindex="-1">De quoi avez-vous besoin?</legend>
+            <p class="field__hint">Plusieurs choix possibles.</p>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="besoins" value="reservation"><span>Réservation ou rendez-vous</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="paiement"><span>Paiement en ligne</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="espace"><span>Espace client</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="tableau"><span>Tableau de bord</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="langues"><span>Français et anglais</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="google"><span>Être trouvé sur Google</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="contenu"><span>Textes et photos</span></label>
+              <label class="chip"><input type="checkbox" name="besoins" value="inconnu"><span>Je ne sais pas encore</span></label>
             </div>
           </fieldset>
-          <div class="field" id="field-message">
-            <label class="field__label" for="f-message">Votre message</label>
-            <textarea class="field__input" id="f-message" name="message" rows="5" required aria-describedby="msg-count err-message"></textarea>
-            <p class="field__hint" id="msg-count">0 caractère sur 20 au minimum</p>
-            <p class="field__error" id="err-message"></p>
-          </div>
-          <div class="form__foot">
-            <button class="btn btn--primary magnetic" type="submit">Préparer le courriel</button>
+          <fieldset class="field demande__step" data-step="besoins" data-pour="poste">
+            <legend class="demande__question" tabindex="-1">Pour un poste&nbsp;: quel type de contrat?</legend>
+            <p class="field__hint">Plusieurs choix possibles.</p>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="contrat" value="plein"><span>Temps plein</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="partiel"><span>Temps partiel</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="mission"><span>Contrat ou pige</span></label>
+              <label class="chip"><input type="checkbox" name="contrat" value="stage"><span>Stage</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field demande__step" data-step="delai">
+            <legend class="demande__question" tabindex="-1">Pour quand?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="delai" value="vite"><span>Dès que possible</span></label>
+              <label class="chip"><input type="radio" name="delai" value="mois"><span>D’ici un mois</span></label>
+              <label class="chip"><input type="radio" name="delai" value="trimestre"><span>D’ici trois mois</span></label>
+              <label class="chip"><input type="radio" name="delai" value="libre"><span>Pas de date précise</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field demande__step demande__step--fields" data-step="coordonnees">
+            <legend class="demande__question" tabindex="-1">Où vous répondre?</legend>
+            <div class="field" id="field-nom">
+              <label class="field__label" for="f-nom">Votre nom</label>
+              <input class="field__input" id="f-nom" name="nom" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-nom">
+              <p class="field__error" id="err-nom"></p>
+            </div>
+            <div class="field" id="field-courriel">
+              <label class="field__label" for="f-courriel">Votre courriel</label>
+              <input class="field__input" id="f-courriel" name="courriel" type="email" autocomplete="email" maxlength="254" required aria-describedby="err-courriel">
+              <p class="field__error" id="err-courriel"></p>
+            </div>
+            <div class="field" id="field-message">
+              <label class="field__label" for="f-message">Un détail à ajouter? (facultatif)</label>
+              <textarea class="field__input" id="f-message" name="message" rows="4" maxlength="3000" aria-describedby="hint-message"></textarea>
+              <p class="field__hint" id="hint-message">L’adresse de votre site, un exemple que vous aimez, le poste à pourvoir…</p>
+            </div>
+          </fieldset>
+          <p class="demande__trap" aria-hidden="true"><label for="f-site">Laissez ce champ vide</label><input id="f-site" name="site_web" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></p>
+          <input type="hidden" name="modele" id="f-modele" value="">
+          <input type="hidden" name="langue" value="fr">
+          <p class="demande__model" id="demandeModel" hidden><span>Sur le modèle de <strong id="demandeModelName" translate="no"></strong></span><button class="link" type="button" id="demandeModelClear">Retirer</button></p>
+          <div class="form__foot demande__foot">
+            <button class="btn btn--secondary" type="button" id="demandeBack" hidden>Retour</button>
+            <button class="btn btn--primary magnetic" type="submit" id="demandeNext">Envoyer la demande</button>
           </div>
           <p class="form__status" id="form-status" role="status"></p>
+          <div class="demande__rescue" id="demandeRescue" tabindex="-1" hidden>
+            <p>L’envoi n’a pas abouti, mais votre demande est prête. Il reste à l’envoyer depuis votre courriel.</p>
+            <div class="contact__actions">
+              <a class="btn btn--primary" id="demandeMail" href="mailto:yannsiaka1@gmail.com">Ouvrir mon courriel</a>
+              <button class="btn btn--secondary" type="button" id="demandeCopy">Copier la demande</button>
+            </div>
+          </div>
+          <p class="demande__privacy">Vos réponses servent seulement à vous répondre&nbsp;: elles m’arrivent par courriel, par le service d’envoi <span translate="no">Resend</span>, et ne sont pas gardées sur le site.</p>
         </form>
+        <div class="demande__done" id="demandeDone" tabindex="-1" hidden>
+          <h3>Demande envoyée</h3>
+          <p>Merci. Je vous réponds par courriel, à <strong id="demandeDoneTo" translate="no"></strong></p>
+          <button class="btn btn--secondary" type="button" id="demandeAgain">Écrire une autre demande</button>
+        </div>
+        </div>
 
         <div class="contact__side">
           <div class="preview" aria-hidden="true">
-            <p class="preview__bar"><code translate="no">courriel.json</code><span>Aperçu en direct</span></p>
+            <p class="preview__bar"><code translate="no">POST /api/demande/</code><span>Aperçu en direct</span></p>
             <pre class="preview__body" id="previewBody" translate="no"></pre>
           </div>
           <div class="contact__direct">
@@ -896,6 +964,13 @@
     </div>
   </section>
 </main>
+
+<!-- ============ BARRE DU POUCE (téléphone et tablette) ============ -->
+<nav class="dock" id="dock" aria-label="Accès rapide" hidden>
+  <a class="dock__link" href="#projets">Projets</a>
+  <a class="btn btn--primary dock__main" href="#contactForm">Décrire mon projet</a>
+  <a class="dock__link" href="mailto:yannsiaka1@gmail.com">Courriel</a>
+</nav>
 
 <footer class="site-footer">
   <div class="container">
