@@ -279,7 +279,7 @@ Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux page
 - **Le texte** est dans `scripts/cv/contenu.mjs`, une entrée par langue, rubrique par rubrique. Après une modification, `npm run cv` refait les deux PDF : mise en page du CV d'origine, police Arimo (la famille de Liberation Sans) incluse dans le fichier, liens cliquables (site, courriel, GitHub, LinkedIn, sites des projets), PDF balisé pour les lecteurs d'écran. Si une version dépasse une page, le script s'arrête sans rien écrire et dit laquelle.
 - **L'adresse du site** vient de `site.config.js` et s'écrit sans www ; le CV anglais ouvre la version anglaise. Après un changement de domaine, relancer `npm run cv`.
 - **Traduction** faite à la main, comme le site, en orthographe canadienne : la licence garde son intitulé d'origine à côté de son équivalent anglais, et le DUT est expliqué (*two-year university diploma*).
-- **Taille annoncée** : à côté de chaque lien, les lecteurs d'écran entendent la taille du fichier (33 ko en français, 32 ko en anglais, en ko de 1 000 octets). `npm run cv` l'affiche : la reporter dans `index.html` et `en/index.html` si elle change.
+- **Taille annoncée** : à côté de chaque lien, les lecteurs d'écran entendent la taille du fichier (36 ko dans les deux langues, en ko de 1 000 octets). `npm run cv` l'affiche : la reporter dans `index.html` et `en/index.html` si elle change.
 
 ## Accessibilité et performance
 
