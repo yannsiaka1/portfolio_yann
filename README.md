@@ -15,7 +15,7 @@ npm run dev       # serveur de développement sur http://localhost:5173
 npm run build     # build de production dans dist/
 npm run preview   # sert dist/ pour vérifier le build
 npm run check:i18n  # vérifie que les pages française et anglaise gardent la même structure
-npm test          # la fonction qui envoie les demandes de projet, sans réseau
+npm test          # la fonction qui envoie les demandes de projet, et la section Avis
 npm run verify    # vérification complète, point par point : build, deux langues, demande de projet, référencement, liens, sécurité, navigateur dans les deux thèmes
 npm run symbole   # photographie la scène 3D dans les deux thèmes : affiches du symbole et image de partage
 npm run cv        # refait les deux CV en PDF (français et anglais) depuis scripts/cv/contenu.mjs
@@ -33,10 +33,11 @@ en/index.html              la même page en anglais : même balisage, texte trad
 site.config.js             l'adresse publique du site, écrite à un seul endroit (canonique, plan du site, partage, flux)
 api/demande.js             fonction Vercel : reçoit une demande de projet et me l'envoie par courriel (Resend)
 server/demande.js          les réponses acceptées, leur lecture et le texte du courriel ; utilisé par la fonction et par npm run verify
-tests/demande.test.js      les essais de la fonction, Resend remplacé par une fausse réponse (npm test)
+tests/                     les essais (npm test) : la fonction, Resend remplacé par une fausse réponse, et les avis
 scripts/check-i18n.mjs     compare la structure des deux pages (npm run check:i18n)
 scripts/verify.mjs         vérification complète, point par point (npm run verify)
 scripts/journal.mjs        journal : notes Markdown → pages, section de l'accueil, flux Atom (extension Vite)
+scripts/avis.mjs           avis : fichiers de content/avis/ → section de l'accueil, dans les deux langues (extension Vite)
 scripts/intro.mjs          intro « Siya » dans son propre fichier, chargé avant le script principal (extension Vite)
 scripts/intro-traces.py    contours des lettres de l'intro, tirés des polices du site (src/intro/traces.json)
 scripts/site.mjs           adresse du site dans les pages, sitemap.xml, robots.txt, page 404 (extension Vite)
@@ -45,6 +46,7 @@ scripts/symbole.mjs        photographie la vraie scène 3D, thème sombre et th�
 scripts/og/og-image.html   mise en page de l'image de partage public/og/yann-siaka-3d.png, autour du symbole (symbole.png)
 scripts/cv.mjs             les deux CV en PDF, une page chacun, polices incluses (npm run cv)
 scripts/cv/contenu.mjs     le texte du CV, en français et en anglais
+content/avis/              les avis reçus, un fichier par personne, un modèle et le mode d'emploi (README.md)
 content/journal/           les notes du journal : fr/, en/, images/, trois modèles et le mode d'emploi (README.md)
 journal/, en/journal/      pages du journal, générées à chaque lancement de Vite (ignorées par Git : ne pas modifier)
 vercel.json                en-têtes de sécurité et de cache ; adresses toujours terminées par « / » (/en/, /journal/…) ; l'ancienne image de partage redirigée vers la nouvelle
@@ -192,6 +194,7 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 | Compétences | six couches, de l'analyse du besoin à la mise en ligne ; pour chacune : les outils d'abord, une phrase, trois puces, ce que l'IA y fait et ce que je vérifie, un extrait de code au plus ; l'introduction nomme les méthodes de travail | on parcourt les couches au défilement, une par hauteur d'écran ; sur grand écran, la pile et la progression restent à l'écran et s'allument sur la couche lue ; un clic sur la pile mène à sa couche |
 | Projets | six cartes : Precious, Glorious Hall, Lynx Eyes Basketball (en ligne, en construction), EasyTravel, Easy Life (prototype, schéma, jalons), l'ERP de l'IUT (vidéo du prototype) | grand écran : section épinglée, chaque projet arrive par la droite pendant que le précédent bascule à gauche ; ailleurs, cartes empilées qui arrivent par la droite et repartent à gauche |
 | Repères | quatre chiffres en cartes, dont les horloges Montréal et Douala ; ils prolongent les projets (l'onglet Projets reste allumé) | compteurs à rouleaux |
+| Avis | la phrase d'une personne avec qui j'ai travaillé, son nom, son rôle, le projet, le message entier avec « Tout lire » ; absente tant qu'aucun avis n'est publié | blocs qui montent |
 | Parcours | journal des versions (diplômes, stages ; l'équivalence canadienne en une ligne sous la licence), langues, attestation D-CLIC avec qui contacter pour la faire confirmer, certifications | blocs qui montent |
 | Méthode | sept étapes, du besoin à la maintenance, lues comme un historique Git (le design et le prototypage avant le développement) | graphe tracé au défilement |
 | Journal | « Ce que j'apprends, au jour le jour » : les trois dernières entrées (note courte lue en entier, article ou ressource) et le lien vers toutes ; absente, avec son lien du menu, tant qu'aucune note n'est publiée | blocs qui montent |
@@ -237,6 +240,13 @@ Les notes sont des fichiers Markdown dans `content/journal/` : `fr/` pour le fra
 - **Référencement** : chaque page publiée a son adresse canonique, est reliée à sa traduction, entre dans `sitemap.xml` et porte l'image de partage ; un article publié porte sa fiche schema.org.
 - **Erreurs** : une note mal écrite arrête le build avec le fichier et ce qu'il faut corriger ; en développement, elle est mise de côté et le message s'affiche dans le terminal.
 - **Texte** : noms propres protégés des traducteurs automatiques (même liste que l'accueil), apostrophes typographiques, espace insécable avant le deux-points ; le code n'est jamais traduit. `##` ouvre une partie : le titre de la note est le seul `h1`.
+
+## Avis
+
+Un avis est un fichier dans `content/avis/` ; le mode d'emploi, le modèle et le message pour en demander un sont dans [`content/avis/README.md`](content/avis/README.md). La section paraît avec le premier avis publié, entre les repères et le parcours, dans les deux langues.
+
+- **Seulement de vrais avis** : un avis ne se publie qu'avec la date où la personne a accepté d'être citée (`accord`). Ses mots ne sont pas réécrits ; une traduction se signale (« Traduit de l'anglais »).
+- **Brouillons** (`draft: true`) : visibles avec `npm run dev` et sur les aperçus Vercel des branches, jamais en ligne.
 
 ## Projets présentés
 

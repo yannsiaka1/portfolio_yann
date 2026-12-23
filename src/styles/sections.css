@@ -671,6 +671,116 @@ video.browser__shot {
   }
 }
 
+/* ---------- avis (content/avis/, scripts/avis.mjs) : la phrase d'abord, puis qui l'a écrite ---------- */
+.avis {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avis__item {
+  padding-top: var(--space-4);
+  border-top: var(--stroke) solid var(--line-strong);
+}
+
+.avis__figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.avis__quote {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  text-wrap: pretty;
+}
+
+/* guillemets de la langue de la phrase, qui peut différer de celle de la page */
+.avis__quote p {
+  quotes: "“" "”";
+}
+
+.avis__quote p:lang(fr) {
+  quotes: "«\a0" "\a0»";
+}
+
+.avis__quote p::before {
+  content: open-quote;
+}
+
+.avis__quote p::after {
+  content: close-quote;
+}
+
+/* un seul avis : il prend toute la place */
+.avis__item:only-child .avis__quote {
+  max-width: var(--statement-measure);
+  font-size: var(--fs-statement);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-heading);
+}
+
+.avis__note,
+.avis__name > span {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+
+.avis__more {
+  max-width: var(--measure);
+}
+
+.avis__more summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--target);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
+.avis__more p + p {
+  margin-top: var(--space-2);
+}
+
+.avis__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.avis__photo {
+  width: var(--target);
+  height: var(--target);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avis__name {
+  display: grid;
+}
+
+.avis__who .link {
+  margin-left: auto;
+}
+
+@media (min-width: 64rem) {
+  .avis:has(.avis__item + .avis__item) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---------- compétences : six couches, de l'analyse du besoin à la mise en ligne ----------
    Les panneaux se suivent dans la page ; sur grand écran, la pile reste à l'écran pendant qu'on les parcourt
    et s'allume sur la couche lue (src/sections/skills.js). Sans JavaScript, tout reste lisible. */

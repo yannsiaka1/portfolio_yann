@@ -114,7 +114,7 @@ export function initReveals() {
     el.style.translate = '';
     if (animate) el.animate([{ opacity: 0, translate: `0 ${rise}` }, { opacity: 1, translate: '0 0' }], { duration, easing });
   };
-  const blocks = $$('.eyebrow, .section-head__intro, .about__prose, .stat, .skills__panel, .iso, .item, .release, .commit, .form, .contact__side, .subsection > h3, .column > h3, .stats__title, .count, .cmd, .notes__item');
+  const blocks = $$('.eyebrow, .section-head__intro, .about__prose, .stat, .skills__panel, .iso, .item, .release, .commit, .form, .contact__side, .subsection > h3, .column > h3, .stats__title, .count, .cmd, .notes__item, .avis__item');
   const blocksIo = watch(
     blocks,
     90,

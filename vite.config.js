@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { avis } from './scripts/avis.mjs';
 import { intro } from './scripts/intro.mjs';
 import { journal } from './scripts/journal.mjs';
 import { site } from './scripts/site.mjs';
@@ -11,13 +12,14 @@ export default defineConfig(({ command }) => {
   // avec npm run dev et sur les aperçus Vercel des branches, jamais sur le site en ligne ; JOURNAL_DRAFTS=1 les
   // montre aussi dans un build local. Au build, une note mal écrite arrête tout avec un message qui dit quoi corriger.
   const drafts = command === 'serve' || process.env.VERCEL_ENV === 'preview' || process.env.JOURNAL_DRAFTS === '1';
-  const notes = journal({ root: page('./'), drafts, strict: command === 'build' });
+  const strict = command === 'build';
+  const notes = journal({ root: page('./'), drafts, strict });
 
   return {
     // chemins relatifs : le build fonctionne à la racine d'un domaine comme dans un sous-dossier (GitHub Pages)
     base: './',
-    // adresse du site, plan du site, robots.txt et page 404 (scripts/site.mjs), le journal, puis l'intro
-    plugins: [site({ pages: notes.pages }), notes.plugin, intro()],
+    // adresse du site, plan du site, robots.txt et page 404 (scripts/site.mjs), le journal, les avis, puis l'intro
+    plugins: [site({ pages: notes.pages }), notes.plugin, avis({ root: page('./'), drafts, strict }), intro()],
     build: {
       target: 'es2020',
       // three.js est volontairement isolé dans son propre fichier (import dynamique dans main.js)
