@@ -1,5 +1,5 @@
 // Avis : les messages reçus, un fichier par personne dans content/avis/, forment la section « Avis » des deux pages
-// d'accueil, à la place du repère <!-- avis -->. Sans avis publié, la section n'existe pas.
+// d'accueil, à la place du repère <!-- avis -->, juste sous le premier écran. Sans avis publié, elle n'existe pas.
 // Mode d'emploi, modèle et message pour demander un avis : content/avis/README.md
 //
 // Un avis se publie seulement avec la date où la personne a accepté d'être citée (accord). Les brouillons
@@ -103,7 +103,7 @@ ${notes.length ? `            <p class="avis__note">${notes.join('. ')}</p>\n` :
         </li>`;
   };
   return `<!-- ============ AVIS (content/avis/, scripts/avis.mjs) ============ -->
-  <section class="section" id="avis" data-path="${t.path}" data-nav="projets" aria-labelledby="avis-label">
+  <section class="section" id="avis" data-path="${t.path}" aria-labelledby="avis-label">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow" id="avis-label">${t.eyebrow}</p>

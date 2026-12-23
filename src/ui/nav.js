@@ -84,7 +84,7 @@ export function initNav() {
       const r = el.getBoundingClientRect();
       return r.top <= mid && r.bottom > mid;
     });
-    if (!section) return; // bandeau entre le hero et les compétences : on garde la section précédente
+    if (!section) return; // bandeau sous le hero : on garde la section précédente
     // une section sans onglet (les repères chiffrés) allume celui de la section qu'elle prolonge (data-nav)
     const id = `#${section.dataset.nav || section.id}`;
     links.forEach((a) => {

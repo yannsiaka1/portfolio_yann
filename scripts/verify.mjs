@@ -778,6 +778,20 @@ try {
     await page.waitForTimeout(900);
     const closed = await preview(page);
     if (closed.open || closed.focus !== '#projet-erp' || closed.locked) problems.push(`Échap ne referme pas l’aperçu en rendant le focus à sa carte (${JSON.stringify(closed)})`);
+    // un avis déplié (« Tout lire ») pousse les projets vers le bas : leur section s'épingle quand elle touche la barre, pas avant
+    const early = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      document.querySelectorAll('.avis__more').forEach((more) => {
+        more.open = true;
+      });
+      await wait(600);
+      const projects = document.getElementById('projets');
+      const bar = document.querySelector('.site-header').getBoundingClientRect().bottom;
+      window.scrollTo({ top: (projects.closest('.pin-spacer') || projects).getBoundingClientRect().top + window.scrollY - bar - 100, behavior: 'instant' });
+      await wait(400);
+      return Math.round(bar + 100 - projects.getBoundingClientRect().top);
+    });
+    if (Math.abs(early) > 2) problems.push(`avec un avis déplié, la section des projets saute de ${early} px en s’épinglant`);
     await page.click('.teaser__card[href="#projet-easytravel"]');
     await page.waitForTimeout(900);
     await page.click('#apercuMore');
