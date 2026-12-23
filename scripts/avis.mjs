@@ -17,7 +17,7 @@ const PROJECTS = ['precious', 'glorious-hall', 'lynx-eyes', 'easytravel', 'easy-
 const LANGS = ['fr', 'en'];
 
 const TEXT = {
-  fr: { up: './', path: '~/avis', eyebrow: 'Avis', title: 'Ce qu’ils disent <em>de mon travail.</em>', more: 'Tout lire', project: 'Voir le projet', draft: 'Brouillon', from: { en: 'Traduit de l’anglais' }, in: { en: 'En anglais' } },
+  fr: { up: './', path: '~/avis', eyebrow: 'Avis', title: 'Ce qu’on dit <em>de mon travail.</em>', more: 'Tout lire', project: 'Voir le projet', draft: 'Brouillon', from: { en: 'Traduit de l’anglais' }, in: { en: 'En anglais' } },
   en: { up: '../', path: '~/reviews', eyebrow: 'Reviews', title: 'What they say <em>about my work.</em>', more: 'Read it all', project: 'See the project', draft: 'Draft', from: { fr: 'Translated from French' }, in: { fr: 'In French' } },
 };
 
@@ -25,7 +25,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Apostrophe typographique et, en français, espace insécable avant la ponctuation double. */
 function text(s, lang) {
   const t = String(s).replace(/([\p{L}\p{N}])'(?=[\p{L}\p{N}])/gu, '$1’');
-  return esc(lang === 'fr' ? t.replace(/ ([:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : t);
+  return esc(lang === 'fr' ? t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : t);
 }
 
 /** L'en-tête « clé: valeur » entre deux lignes ---, puis, s'il y a lieu, le message entier. */
