@@ -53,6 +53,12 @@ function initRefresh() {
       }
     }, 180);
   });
+  // un message déplié (« Tout lire », dans les avis) décale tout ce qui suit, dont les projets épinglés. Les fenêtres
+  // (<dialog>) envoient aussi « toggle » : elles ne décalent rien, et une nouvelle mesure ferait perdre le focus
+  const unfolded = (e) => {
+    if (e.target.matches('details')) ScrollTrigger.refresh(true);
+  };
+  document.addEventListener('toggle', unfolded, true);
   const fonts = document.fonts && document.fonts.ready ? document.fonts.ready.then(refresh) : Promise.resolve();
   const page = new Promise((resolve) => {
     const done = () => {

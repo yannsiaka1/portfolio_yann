@@ -1,6 +1,6 @@
 # Avis
 
-Un fichier par personne. Chacun devient une carte de la section « Avis », entre les repères et le parcours, dans les deux langues. Tant qu'aucun avis n'est publié, la section n'existe pas : mieux vaut rien qu'un avis inventé.
+Un fichier par personne. Chacun devient une carte de la section « Avis », juste sous le premier écran, dans les deux langues. Tant qu'aucun avis n'est publié, la section n'existe pas : mieux vaut rien qu'un avis inventé.
 
 ## Ajouter un avis
 
