@@ -727,11 +727,23 @@ try {
 
   // h) premier écran : un projet se voit sans défiler, sur les petits écrans aussi ; sa carte ouvre l'aperçu, qui se
   //    ferme au clavier en rendant le focus, et mène à la demande (au doigt) comme au détail du projet (à la souris)
-  for (const [width, height] of [[360, 640], [390, 664], [768, 1024], [1280, 640], [1366, 650], [1440, 900], [1920, 950]]) {
+  for (const [width, height] of [[360, 640], [390, 664], [768, 1024], [1024, 768], [1280, 640], [1366, 650], [1440, 900], [1920, 950]]) {
     const page = await visit('/', { width, height, isMobile: width < 800, hasTouch: width < 800 });
     await page.waitForTimeout(1300); // la carte est arrivée à sa place
     const seen = await page.evaluate(() => Math.round(innerHeight - document.querySelectorAll('.teaser__card')[innerWidth < 1024 ? 0 : 2].getBoundingClientRect().top));
     if (seen < 40) problems.push(`à ${width} × ${height}, on ne voit que ${seen} px du premier projet sans défiler (attendu : 40 au moins)`);
+    // sur l'éventail, chaque carte recouvre un peu la précédente : le nom et la nature du projet restent entiers
+    const covered = await page.evaluate(() => {
+      if (innerWidth < 1024) return [];
+      document.querySelector('.teaser').scrollIntoView({ block: 'center', behavior: 'instant' });
+      return [...document.querySelectorAll('.teaser__name, .teaser__kind')].filter((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const box = range.getBoundingClientRect();
+        return document.elementFromPoint(box.right - 1, (box.top + box.bottom) / 2)?.closest('.teaser__card') !== el.parentElement;
+      }).map((el) => el.textContent);
+    });
+    if (covered.length) problems.push(`à ${width} px, la carte suivante cache la fin de « ${covered.join(' », « ')} » sur l’éventail`);
     await page.context().close();
   }
   for (const [width, before] of [[960, '.hero__more'], [1440, '.hero__text']]) {
@@ -743,8 +755,14 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const page = await visit('/en/#projet-lynx-eyes', { width, height, isMobile: width < 800, hasTouch: width < 800 });
     await page.waitForTimeout(1200);
-    const shown = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card')?.querySelector('.card__title').id);
-    if (shown !== 'projet-lynx-eyes') problems.push(`/en/#projet-lynx-eyes à ${width} px s’ouvre sur « ${shown || 'aucune carte'} »`);
+    const shown = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      const at = cards.indexOf(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card'));
+      const two = (n) => String(n).padStart(2, '0');
+      return { id: cards[at]?.querySelector('.card__title').id, count: document.getElementById('projectsCount').textContent, due: `${two(at + 1)} / ${two(cards.length)}` };
+    });
+    if (shown.id !== 'projet-lynx-eyes') problems.push(`/en/#projet-lynx-eyes à ${width} px s’ouvre sur « ${shown.id || 'aucune carte'} »`);
+    else if (width >= 1024 && shown.count !== shown.due) problems.push(`/en/#projet-lynx-eyes à ${width} px : le compteur affiche « ${shown.count} », au lieu de « ${shown.due} »`);
     await page.context().close();
   }
   const preview = (page) => page.evaluate(() => ({ open: document.getElementById('apercu').open, title: document.getElementById('apercuTitle').textContent, focus: document.activeElement.id || document.activeElement.getAttribute('href'), locked: document.documentElement.classList.contains('is-locked') }));

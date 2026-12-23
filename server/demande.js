@@ -24,7 +24,7 @@ export const CHOIX = {
   },
   contrat: { plein: 'Temps plein', partiel: 'Temps partiel', mission: 'Contrat ou pige', stage: 'Stage' },
   delai: { vite: 'Dès que possible', mois: 'D’ici un mois', trimestre: 'D’ici trois mois', libre: 'Pas de date précise' },
-  modele: { precious: 'Precious', 'glorious-hall': 'Glorious Hall', 'lynx-eyes': 'Lynx Eyes', easytravel: 'EasyTravel', erp: 'ERP de l’IUT' },
+  modele: { precious: 'Precious', 'glorious-hall': 'Glorious Hall', 'veille-animation': 'Veille animation 3D', 'lynx-eyes': 'Lynx Eyes', easytravel: 'EasyTravel', erp: 'ERP de l’IUT' },
 };
 
 const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -67,8 +67,7 @@ h2 { margin: 7.5pt 0 3pt; padding-bottom: 1.2pt; border-bottom: 0.75pt solid #a9
 .points li::before { content: "• "; }
 .projet .points li { margin-top: 0.6pt; }
 .bloc.projet + .bloc.projet { margin-top: 3.8pt; }
-.deux { display: grid; grid-template-columns: 264.3pt 1fr; }
-.deux > div:first-child { padding-right: 3pt; }
+.deux { display: grid; grid-template-columns: 1fr auto; column-gap: 18pt; } /* les langues prennent leur largeur, la formation le reste */
 .deux p + p { margin-top: 1.7pt; }
 .langue b { font-size: 10pt; color: #1b3654; }
 `;

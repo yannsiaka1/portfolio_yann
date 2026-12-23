@@ -35,6 +35,7 @@
   /* lueur de chaque visuel, dans la couleur de la marque du projet */
   --tint-precious: rgb(46 160 80 / 0.18);
   --tint-glorious: rgb(205 167 94 / 0.16);
+  --tint-veille: rgb(120 184 148 / 0.17);
   --tint-lynx: rgb(244 242 42 / 0.13);
   --tint-easytravel: rgb(212 175 55 / 0.14);
   --tint-easylife: rgb(255 199 44 / 0.13);
@@ -49,6 +50,7 @@
   --font-accent-fallback: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --fs-sm: 0.9375rem; /* 15 px : navigation, statuts, outils, boutons, indice, pied de page */
   --fs-md: 1.125rem; /* 18 px : texte courant */
+  --fs-teaser: clamp(var(--fs-sm), 1.5vw, var(--fs-md)); /* 15 → 18 px : nom d'un projet sur l'éventail, dans la partie de sa carte qui reste visible */
   --fs-lg: 1.3125rem; /* 21 px : titres de niveau 4, rôle et courriel sur mobile */
   --fs-xl: 1.75rem; /* 28 px : titres de niveau 3, rôle et courriel */
   --fs-h2: clamp(2.5rem, 0.9rem + 5.6vw, 6.25rem); /* 40 → 100 px : titres de section, grands comme dans la première version */
@@ -147,8 +149,8 @@
   --teaser-peek: clamp(5rem, 22svh, 14rem); /* ce que l'on en voit sans défiler, dès 1024 px */
   --teaser-w: min(72vw, 19rem); /* une carte sur téléphone : la suivante dépasse à droite */
   --teaser-max-w: 110rem;
-  --fan-turn: 3.5deg; /* rotation d'une carte à la suivante */
-  --fan-drop: 0.6rem; /* les cartes du bord descendent, en arc */
+  --fan-turn: 2.8deg; /* rotation d'une carte à la suivante */
+  --fan-drop: 0.4rem; /* les cartes du bord descendent, en arc */
   --fan-lift: 1.5rem; /* la carte survolée se redresse et monte */
   /* symbole du hero : la scène (src/hero/scene.js) et son affiche (hero.css) le placent avec ces mêmes jetons */
   --symbol-fit-w: 84%; /* part de la largeur de la scène occupée par le symbole */

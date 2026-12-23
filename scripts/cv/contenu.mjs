@@ -57,7 +57,19 @@ export const CV = {
         nom: 'Precious Jus',
         outils: 'React.js, Vercel, Resend, Payhip',
         lien: 'precious-jus.com',
-        point: 'SPA responsive mise en production sur domaine personnalisé, avec formulaire de contact et parcours de formation/paiement intégrés.',
+        point: 'SPA responsive en production sur domaine personnalisé : formulaire de contact, formations et paiement.',
+      },
+      {
+        nom: 'Veille animation 3D',
+        outils: 'Next.js, TypeScript, PostgreSQL, Python, GitHub Actions',
+        lien: 'veille-animation-3d.vercel.app',
+        point: 'Application installable (PWA) qui signale les postes en animation 3D publiés au Canada : robot Python lisant les offres de plus de 130 studios toutes les 5 minutes, alertes Web Push, 58 tests automatisés.',
+      },
+      {
+        nom: 'Lynx Eyes Basketball',
+        outils: 'Python, Django',
+        lien: 'yannsiaka1.pythonanywhere.com',
+        point: 'Site d’un club de Douala (en ligne, en construction) : cinq pages gérées depuis l’administration Django, 33 tests.',
       },
       {
         nom: 'EasyMoov',
@@ -67,7 +79,7 @@ export const CV = {
       {
         nom: 'EasyTravel - projet académique',
         outils: 'React / Vite',
-        lien: 'easytravel-front.vercel.app',
+        lien: 'easytravel-front-wine.vercel.app',
         point: 'Application web académique développée avec React/Vite et déployée sur Vercel.',
       },
       {
@@ -138,6 +150,18 @@ export const CV = {
         point: 'Responsive SPA in production on a custom domain, with an integrated contact form and training/payment flow.',
       },
       {
+        nom: 'Veille animation 3D',
+        outils: 'Next.js, TypeScript, PostgreSQL, Python, GitHub Actions',
+        lien: 'veille-animation-3d.vercel.app',
+        point: 'Installable app (PWA) that flags 3D animation jobs posted in Canada: Python robot reading the job postings of more than 130 studios every 5 minutes, Web Push alerts, 58 automated tests.',
+      },
+      {
+        nom: 'Lynx Eyes Basketball',
+        outils: 'Python, Django',
+        lien: 'yannsiaka1.pythonanywhere.com',
+        point: 'Website for a club in Douala (live, under construction): five pages managed from the Django admin, 33 tests.',
+      },
+      {
         nom: 'EasyMoov',
         outils: 'Laravel, PostgreSQL/PostGIS, Redis, REST API',
         point: 'Personal project in development: modular back-end architecture, authentication/authorization, user and agency management, and design of the booking, payment and QR e-ticket flows.',
@@ -145,7 +169,7 @@ export const CV = {
       {
         nom: 'EasyTravel - academic project',
         outils: 'React / Vite',
-        lien: 'easytravel-front.vercel.app',
+        lien: 'easytravel-front-wine.vercel.app',
         point: 'Academic web application built with React/Vite and deployed on Vercel.',
       },
       {
