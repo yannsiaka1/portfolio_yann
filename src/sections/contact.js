@@ -58,6 +58,7 @@ export function initContact() {
   const rescue = $('#demandeRescue');
   const mail = $('#demandeMail');
   const done = $('#demandeDone');
+  const nextLabel = $('.btn__label', next) || next; // enveloppé à la souris (src/ui/cursor.js)
   const sendLabel = next.textContent;
   let step = 0;
   let sending = false;
@@ -138,7 +139,7 @@ export function initContact() {
     bar.style.setProperty('--step', String(i + 1));
     $$('i', bar).forEach((seg, k) => seg.classList.toggle('is-on', k <= i));
     back.hidden = i === 0;
-    next.textContent = i === steps.length - 1 ? sendLabel : TEXT.next;
+    nextLabel.textContent = i === steps.length - 1 ? sendLabel : TEXT.next;
     status.textContent = '';
     rescue.hidden = true;
     if (focus) $('.demande__question', current).focus({ preventScroll: true });

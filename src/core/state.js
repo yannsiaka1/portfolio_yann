@@ -10,6 +10,9 @@ export const EVT_THEME = 'pf:theme';
 export const EVT_SECTION = 'pf:section';
 /** Lancé sur le bouton d'une carte de projet : la demande s'ouvre sur ce modèle ; lancé sur le formulaire : sans modèle. */
 export const EVT_MODEL = 'pf:modele';
+/** Lien vers la carte d'un projet (aperçu, avis, adresse /#projet-…) ; detail : { card, immediate }. La section Projets
+ *  amène la carte à l'écran, épinglée ou non ; immediate : sans défilement, à l'arrivée sur la page. */
+export const EVT_PROJECT = 'pf:projet';
 
 export const state = {
   /** La scène 3D a rendu sa première image, ou a échoué (repli sans WebGL). */

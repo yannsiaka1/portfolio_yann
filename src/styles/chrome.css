@@ -91,6 +91,31 @@
   border-color: var(--line-strong);
 }
 
+/* sur une carte de l'éventail : l'anneau se remplit et dit ce que fait le clic */
+.cursor__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  color: var(--on-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  scale: 0;
+  transition: scale var(--slow) var(--ease-expo);
+}
+
+.cursor.is-view .cursor__ring {
+  width: var(--cursor-ring-view);
+  height: var(--cursor-ring-view);
+  border-color: transparent;
+}
+
+.cursor.is-view .cursor__label {
+  scale: 1;
+}
+
 .cursor.is-out {
   opacity: 0;
 }

@@ -9,8 +9,8 @@
 // à l'écran. Les vidéos des prototypes ne jouent que visibles, s'arrêtent avec la pause générale et ont leur bouton.
 import { gsap, ScrollTrigger } from '../core/gsap.js';
 import { $, $$, reduced, motionQuery } from '../core/env.js';
-import { scrollToY, focusVisible } from '../core/scroll.js';
-import { state, EVT_PAUSE } from '../core/state.js';
+import { scrollToY, scrollToTarget, focusVisible } from '../core/scroll.js';
+import { state, EVT_PAUSE, EVT_PROJECT } from '../core/state.js';
 import { t } from '../core/i18n.js';
 
 const DECK_QUERY = '(min-width: 64rem) and (min-height: 40rem)';
@@ -257,6 +257,22 @@ export function initProjects() {
     if (i < 0) return;
     const y = restY(i);
     if (Math.abs(window.scrollY - y) > 2) scrollToY(y, 0.6);
+  });
+
+  // lien vers la carte d'un projet : elle vient à l'écran, puis reçoit le focus
+  window.addEventListener(EVT_PROJECT, (e) => {
+    const { card, immediate = false } = e.detail;
+    const panel = card.closest('.projects__panel');
+    const pinned = mode === 'deck' && deck;
+    if (immediate) {
+      scrollToTarget(pinned ? restY(panels.indexOf(panel)) : panel, { immediate });
+      return;
+    }
+    if (pinned) scrollToY(restY(panels.indexOf(panel)), 1.3);
+    else scrollToTarget(panel);
+    const name = $('.card__title', panel);
+    name.setAttribute('tabindex', '-1');
+    setTimeout(() => name.focus({ preventScroll: true }), mode === 'static' ? 0 : 1300);
   });
 
   /* ---------- mode empilé, avec mouvement ---------- */

@@ -3,7 +3,7 @@ import { $, $$ } from '../core/env.js';
 import { t } from '../core/i18n.js';
 import { scramble } from '../core/text.js';
 import { scrollToTarget, hasSmoothScroll } from '../core/scroll.js';
-import { EVT_SECTION } from '../core/state.js';
+import { EVT_PROJECT, EVT_SECTION } from '../core/state.js';
 
 export function initNav() {
   const header = $('.site-header');
@@ -37,7 +37,7 @@ export function initNav() {
   }
 
   /* ---------- ancres : défilement doux, puis focus sur la section (le lien du menu disparaît avec lui) ---------- */
-  $$('a[href^="#"]').forEach((link) => {
+  $$('a[href^="#"]:not([data-apercu])').forEach((link) => {
     link.addEventListener('click', (e) => {
       const id = link.getAttribute('href');
       if (!id || id.length < 2) return;
@@ -45,6 +45,12 @@ export function initNav() {
       if (!target) return;
       e.preventDefault();
       if (isOpen()) setOpen(false);
+      // la carte d'un projet : la section Projets l'amène elle-même à l'écran, épinglée ou non
+      const card = target.closest('.projects__panel .card');
+      if (card) {
+        window.dispatchEvent(new CustomEvent(EVT_PROJECT, { detail: { card } }));
+        return;
+      }
       scrollToTarget(id === '#accueil' ? 0 : target);
       if (id === '#main' || id === '#accueil') {
         if (id === '#main') target.focus({ preventScroll: true });

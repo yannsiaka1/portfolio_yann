@@ -40,6 +40,45 @@
   border-color: var(--text);
 }
 
+/* À la souris, au survol : le bouton secondaire se remplit depuis le bas, le libellé d'un bouton principal roule (son
+   ombre, une hauteur de bouton plus bas, prend sa place ; src/ui/cursor.js enveloppe le libellé) et la flèche d'un lien
+   externe tourne de 45°. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(main, .apercu) .btn--secondary:not(.btn--icon) {
+    background: linear-gradient(var(--text), var(--text)) bottom / 100% 0 no-repeat var(--bg);
+    transition:
+      background-size var(--slow) var(--ease-expo),
+      color var(--slow) var(--ease-expo),
+      border-color var(--fast) var(--ease);
+  }
+
+  :is(main, .apercu) .btn--secondary:not(.btn--icon):hover {
+    background-size: 100% 100%;
+    color: var(--bg);
+  }
+
+  .btn--roll {
+    overflow: clip;
+  }
+
+  .btn__label {
+    text-shadow: 0 var(--target) currentcolor;
+    transition: transform var(--slow) var(--ease-expo);
+  }
+
+  .btn--roll:hover .btn__label {
+    transform: translateY(calc(var(--target) * -1));
+  }
+
+  .ext::after {
+    transition: rotate var(--slow) var(--ease-expo);
+  }
+
+  .ext:hover::after {
+    rotate: 45deg;
+  }
+}
+
 /* bouton carré à icône seule : toujours un aria-label ; il ne rétrécit jamais à côté d'un texte */
 .btn--icon {
   flex: none;

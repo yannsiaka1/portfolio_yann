@@ -16,7 +16,8 @@
 //                          ouvre la page sur elle, le bouton de thème change le thème et le retient, l'intro joue à la
 //                          première visite seulement, se passe d'un toucher et pose ses lettres sur celles du titre,
 //                          une demande de projet part d'une carte et arrive, avec ou sans JavaScript, et une panne de
-//                          l'envoi laisse la demande prête à partir par courriel
+//                          l'envoi laisse la demande prête à partir par courriel, un projet se voit sans défiler et
+//                          son aperçu s'ouvre, se ferme et mène à la demande comme au détail
 //
 // Le navigateur utilisé est Google Chrome installé sur l'ordinateur (ou Edge) ; pour en choisir un autre :
 //   CHROME_PATH=/chemin/vers/chrome npm run verify
@@ -306,7 +307,7 @@ try {
         const list = box(document.querySelector('.site-nav__list'));
         const promptBox = box(document.querySelector('.prompt'));
         const right = box(document.querySelector('.lang-switch'));
-        const small = [...document.querySelectorAll('.btn, .site-nav__link, .notes__link, .link--standalone')]
+        const small = [...document.querySelectorAll('.btn, .site-nav__link, .notes__link, .link--standalone, .proof')]
           .filter((el) => el.offsetParent && el.getBoundingClientRect().height > 0 && el.getBoundingClientRect().height < target - 0.5)
           .map((el) => `${el.className.split(' ')[0]} « ${el.textContent.trim().slice(0, 30)} » (${Math.round(el.getBoundingClientRect().height)} px)`);
         return {
@@ -666,6 +667,67 @@ try {
   }
   if (problems.length) fail('demande de projet', problems);
   ok('une demande part d’une carte ou de la barre et arrive ; une panne la laisse prête à partir par courriel ; sans JavaScript aussi');
+
+  // h) premier écran : un projet se voit sans défiler, sur les petits écrans aussi ; sa carte ouvre l'aperçu, qui se
+  //    ferme au clavier en rendant le focus, et mène à la demande (au doigt) comme au détail du projet (à la souris)
+  for (const [width, height] of [[360, 640], [390, 664], [768, 1024], [1280, 640], [1366, 650], [1440, 900], [1920, 950]]) {
+    const page = await visit('/', { width, height, isMobile: width < 800, hasTouch: width < 800 });
+    await page.waitForTimeout(1300); // la carte est arrivée à sa place
+    const seen = await page.evaluate(() => Math.round(innerHeight - document.querySelectorAll('.teaser__card')[innerWidth < 1024 ? 0 : 2].getBoundingClientRect().top));
+    if (seen < 40) problems.push(`à ${width} × ${height}, on ne voit que ${seen} px du premier projet sans défiler (attendu : 40 au moins)`);
+    await page.context().close();
+  }
+  for (const [width, before] of [[960, '.hero__more'], [1440, '.hero__text']]) {
+    const page = await visit('/', { width, height: 900 });
+    const next = await page.evaluate((sel) => document.querySelector(sel).nextElementSibling?.id, before);
+    if (next !== 'heroStage') problems.push(`à ${width} px, l’ordre du clavier ne suit pas l’écran : « ${next || 'rien'} » vient après ${before}, au lieu du symbole`);
+    await page.context().close();
+  }
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const page = await visit('/en/#projet-lynx-eyes', { width, height, isMobile: width < 800, hasTouch: width < 800 });
+    await page.waitForTimeout(1200);
+    const shown = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card')?.querySelector('.card__title').id);
+    if (shown !== 'projet-lynx-eyes') problems.push(`/en/#projet-lynx-eyes à ${width} px s’ouvre sur « ${shown || 'aucune carte'} »`);
+    await page.context().close();
+  }
+  const preview = (page) => page.evaluate(() => ({ open: document.getElementById('apercu').open, title: document.getElementById('apercuTitle').textContent, focus: document.activeElement.id || document.activeElement.getAttribute('href'), locked: document.documentElement.classList.contains('is-locked') }));
+  {
+    const page = await visit('/', { width: 1440, height: 900 });
+    await page.waitForTimeout(1300);
+    await page.focus('.teaser__card[href="#projet-erp"]');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(900);
+    const opened = await preview(page);
+    if (!opened.open || opened.focus !== 'apercuTitle' || !/ERP/.test(opened.title) || !opened.locked) problems.push(`l’aperçu ne s’ouvre pas au clavier (${JSON.stringify(opened)})`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    const closed = await preview(page);
+    if (closed.open || closed.focus !== '#projet-erp' || closed.locked) problems.push(`Échap ne referme pas l’aperçu en rendant le focus à sa carte (${JSON.stringify(closed)})`);
+    await page.click('.teaser__card[href="#projet-easytravel"]');
+    await page.waitForTimeout(900);
+    await page.click('#apercuMore');
+    await page.waitForTimeout(3000);
+    const shown = await page.evaluate(() => {
+      const at = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card');
+      return { card: at ? at.querySelector('.card__title').id : 'aucune', focus: document.activeElement.id };
+    });
+    if (shown.card !== 'projet-easytravel' || shown.focus !== 'projet-easytravel') problems.push(`« Lire le détail » mène à la carte « ${shown.card} », focus sur « ${shown.focus} » (attendu : projet-easytravel)`);
+    await page.context().close();
+  }
+  {
+    const page = await visit('/en/', { width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.waitForTimeout(1300);
+    await page.tap('.teaser__card[href="#projet-precious"]');
+    await page.waitForTimeout(900);
+    await page.tap('#apercu [data-modele]');
+    await page.waitForTimeout(3000);
+    const start = await request(page);
+    const top = await page.evaluate(() => Math.round(document.getElementById('contactForm').getBoundingClientRect().top));
+    if ((await preview(page)).open || start.step !== 'besoins' || start.model !== 'Precious' || top < 63 || top > 130) problems.push(`téléphone : depuis l’aperçu, la demande s’ouvre à l’étape « ${start.step} » sur le modèle « ${start.model} », à ${top} px du haut`);
+    await page.context().close();
+  }
+  if (problems.length) fail('premier écran et aperçu des projets', problems);
+  ok('un projet se voit sans défiler de 360 à 1 920 px ; son aperçu s’ouvre et se ferme au clavier, et mène à la demande comme au détail');
 } finally {
   await browser.close();
   server.close();

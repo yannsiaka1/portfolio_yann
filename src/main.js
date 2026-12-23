@@ -16,8 +16,8 @@ requestAnimationFrame(() => setTimeout(initApp, 0));
 
 // three.js (le plus gros fichier du site) arrive après la page, quand le navigateur n'a plus rien d'urgent à faire :
 // le hero s'affiche et se lit sans l'attendre, et l'affiche du symbole (une image fixe de la vraie scène) tient sa
-// place en attendant. Sur téléphone aussi, sans attendre un premier geste : le visiteur qui arrive de LinkedIn et
-// regarde le hero sans toucher l'écran voit la scène vivante.
+// place en attendant.
+// Sous 1024 px, le symbole est en bas du hero : tout cela attend qu'il approche de l'écran.
 // Jamais sans vraie carte graphique (src/core/gpu.js, testé avant de télécharger three.js : les robots et les outils
 // de mesure ne paient rien), ni avec l'économiseur de données du navigateur : l'affiche reste.
 let started = false;
@@ -33,6 +33,21 @@ const startScene = () => {
 };
 const whenIdle = (fn) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
 const afterLoad = (fn) => (document.readyState === 'complete' ? fn() : window.addEventListener('load', fn, { once: true }));
+const nearScreen = (el, fn) => {
+  if (!el || !('IntersectionObserver' in window)) {
+    fn();
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      io.disconnect();
+      fn();
+    },
+    { rootMargin: '25%' },
+  );
+  io.observe(el);
+};
 
 // police des mots d'accent : après le chargement, ou tout de suite si l'adresse vise une section (base.css)
 const accentReady = () => document.documentElement.classList.add('accent-ready');
@@ -45,10 +60,12 @@ if (navigator.connection && navigator.connection.saveData) {
   // après l'intro de la première visite, pour la même raison que les sections (src/app.js)
   afterLoad(() =>
     introDone.then(() =>
-      whenIdle(() => {
-        if (hasGpu(document.getElementById('gl'))) startScene();
-        else signalGlReady(false);
-      }),
+      nearScreen(document.getElementById('heroStage'), () =>
+        whenIdle(() => {
+          if (hasGpu(document.getElementById('gl'))) startScene();
+          else signalGlReady(false);
+        }),
+      ),
     ),
   );
 }

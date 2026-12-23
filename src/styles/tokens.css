@@ -52,7 +52,7 @@
   --fs-lg: 1.3125rem; /* 21 px : titres de niveau 4, rôle et courriel sur mobile */
   --fs-xl: 1.75rem; /* 28 px : titres de niveau 3, rôle et courriel */
   --fs-h2: clamp(2.5rem, 0.9rem + 5.6vw, 6.25rem); /* 40 → 100 px : titres de section, grands comme dans la première version */
-  --fs-name: clamp(3.25rem, 1.6rem + 6.6vw, 7rem); /* 52 → 112 px : le nom */
+  --fs-name: min(clamp(3.25rem, 1.6rem + 6.6vw, 7rem), max(3.25rem, 13.5svh)); /* 52 → 112 px : le nom ; plus petit sur un écran bas, pour laisser voir les projets */
   --fs-statement: clamp(1.75rem, 0.9rem + 3.2vw, 3.625rem); /* 28 → 58 px : la phrase d'accroche d'À propos */
   --fs-stat: clamp(3.5rem, 2.4rem + 3.6vw, 6rem); /* 56 → 96 px : chiffres des repères */
   --fs-marquee: clamp(3rem, 1rem + 8vw, 8.5rem); /* 48 → 136 px : bandeau défilant */
@@ -140,9 +140,16 @@
 
   /* ---------- hero et médias ---------- */
   --hero-min-h: calc(100svh - var(--header-h));
-  --stage-h: clamp(14rem, 34svh, 21rem); /* scène au-dessus du nom, sous 1024 px */
+  --stage-h: clamp(14rem, 34svh, 21rem); /* scène sous le texte, sous 1024 px */
   --stage-min-h: 26rem; /* scène à droite du nom, dès 1024 px */
   --canvas-overflow: 30svh; /* le canvas déborde sous la section Projets, qui le recouvre */
+  /* éventail des sites en ligne (teaser.css) */
+  --teaser-peek: clamp(5rem, 22svh, 14rem); /* ce que l'on en voit sans défiler, dès 1024 px */
+  --teaser-w: min(72vw, 19rem); /* une carte sur téléphone : la suivante dépasse à droite */
+  --teaser-max-w: 110rem;
+  --fan-turn: 3.5deg; /* rotation d'une carte à la suivante */
+  --fan-drop: 0.6rem; /* les cartes du bord descendent, en arc */
+  --fan-lift: 1.5rem; /* la carte survolée se redresse et monte */
   /* symbole du hero : la scène (src/hero/scene.js) et son affiche (hero.css) le placent avec ces mêmes jetons */
   --symbol-fit-w: 84%; /* part de la largeur de la scène occupée par le symbole */
   --symbol-fit-h: 0.86; /* part de la hauteur laissée par la légende */
@@ -176,6 +183,7 @@
   --cursor-dot: 0.375rem; /* 6 px */
   --cursor-ring: 2.5rem; /* 40 px, 4rem au survol d'un lien */
   --cursor-ring-hover: 4rem;
+  --cursor-ring-view: 5rem; /* « Voir », sur une carte de l'éventail */
   --ring-length: 113.1; /* circonférence du cercle de la jauge (rayon 18 dans sa boîte de 40) */
   --ring-start: -90deg; /* la jauge part du haut */
 
