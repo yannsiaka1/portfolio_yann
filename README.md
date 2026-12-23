@@ -15,7 +15,8 @@ npm run dev       # serveur de développement sur http://localhost:5173
 npm run build     # build de production dans dist/
 npm run preview   # sert dist/ pour vérifier le build
 npm run check:i18n  # vérifie que les pages française et anglaise gardent la même structure
-npm run verify    # vérification complète, point par point : build, deux langues, deux thèmes, référencement, liens, sécurité, navigateur
+npm test          # la fonction qui envoie les demandes de projet, sans réseau
+npm run verify    # vérification complète, point par point : build, deux langues, demande de projet, référencement, liens, sécurité, navigateur dans les deux thèmes
 npm run symbole   # photographie la scène 3D dans les deux thèmes : affiches du symbole et image de partage
 npm run cv        # refait les deux CV en PDF (français et anglais) depuis scripts/cv/contenu.mjs
 JOURNAL_DRAFTS=1 npm run build  # build avec les brouillons du journal (sinon visibles seulement en dev et sur les aperçus Vercel)
@@ -30,6 +31,9 @@ index.html                 tout le contenu de la page en français, balises de p
 en/index.html              la même page en anglais : même balisage, texte traduit à la main
 404.html                   page servie par Vercel à toute adresse inconnue, en français et en anglais
 site.config.js             l'adresse publique du site, écrite à un seul endroit (canonique, plan du site, partage, flux)
+api/demande.js             fonction Vercel : reçoit une demande de projet et me l'envoie par courriel (Resend)
+server/demande.js          les réponses acceptées, leur lecture et le texte du courriel ; utilisé par la fonction et par npm run verify
+tests/demande.test.js      les essais de la fonction, Resend remplacé par une fausse réponse (npm test)
 scripts/check-i18n.mjs     compare la structure des deux pages (npm run check:i18n)
 scripts/verify.mjs         vérification complète, point par point (npm run verify)
 scripts/journal.mjs        journal : notes Markdown → pages, section de l'accueil, flux Atom (extension Vite)
@@ -65,6 +69,7 @@ src/
 │   └── text.js            découpe de texte et effet de brouillage « terminal »
 ├── ui/
 │   ├── nav.js             invite « siya:~/section$ », section en cours, menu mobile, ancres
+│   ├── cta.js             accès à la demande de projet : bouton de la barre qui suit la lecture, barre du pouce
 │   ├── cursor.js          curseur personnalisé et boutons magnétiques (souris seulement)
 │   ├── pause.js           bouton pause de toutes les animations
 │   ├── theme.js           thème clair ou sombre : réglage de l'appareil, bouton de la barre, choix mémorisé
@@ -90,6 +95,7 @@ src/
     ├── intro.css          couche de l'intro, et entrée du hero mise en attente pendant qu'elle joue
     ├── sections.css       bandeau, projets, à propos, compétences, méthode, parcours, contact, signature
     ├── journal.css        liste des notes (accueil et journal) et page d'une note
+    ├── demande.css        demande de projet guidée, et barre du pouce
     └── journal-page.css   styles des pages du journal : les communs du site, plus journal.css
 ```
 
@@ -122,8 +128,8 @@ Toutes les valeurs viennent de `src/styles/tokens.css` : aucune couleur, taille 
 
 - **Typographie** : Archivo pour le texte (chasse 125 % pour le nom, 112 % pour les titres de niveau 3, normale ailleurs) ; Newsreader en italique fin pour les mots d'accent des titres et de la phrase d'À propos ; JetBrains Mono pour le code et les petites étiquettes techniques (sur-titres, outils, compteurs), jamais en capitales. Tailles de lecture : 15, 18, 21 ou 28 px ; tailles d'affichage fluides pour le nom, les titres de section (40 à 100 px, comme la première version), le nom des projets, la phrase d'À propos, les chiffres, le bandeau et la signature. Texte courant en 18 px, interligne 1,6, 62 caractères au plus par ligne. Aucun texte lisible sous 15 px (le texte dessiné dans une maquette fait partie de l'illustration).
 - **Espacement** : base 8 px (8, 16, 24, 32, 48, 64, 96, 128). Toute cible cliquable fait 48 px de haut.
-- **Composants** (`components.css`) : `.btn` (`--primary`, `--secondary`, `--icon`), `.link` (`--standalone` hors d'une phrase, `.ext` pour un lien externe), `.status` (`--live`, `--progress`, neutre), `.tools` (une étiquette par outil), `.eyebrow` (sur-titre d'une section), `.count` (nombre d'éléments en exposant d'un titre), `.items` et `.item` (élément à filet), `.checks`, `.code`, `.tabs`, `.field` et `.chip`, `.progress`. Dans `sections.css` : `.card` (carte de projet : `.card__visual` avec `.browser` et `.device`, puis `.card__body`).
-- **Règles** : un seul bouton principal par vue ; un statut a toujours un texte, jamais la couleur seule ; un lien externe ouvre un nouvel onglet et le dit aux lecteurs d'écran ; casse de phrase partout, sans capitales ; chaque section s'ouvre sur son nom dans le menu (sur-titre, qui nomme aussi la section pour les lecteurs d'écran), puis un titre dont la fin est en italique.
+- **Composants** (`components.css`) : `.btn` (`--primary`, `--secondary`, `--icon`), `.swap` (bouton à deux libellés, un seul visible), `.link` (`--standalone` hors d'une phrase, `.ext` pour un lien externe), `.status` (`--live`, `--progress`, neutre), `.tools` (une étiquette par outil), `.eyebrow` (sur-titre d'une section), `.count` (nombre d'éléments en exposant d'un titre), `.items` et `.item` (élément à filet), `.checks`, `.code`, `.tabs`, `.field` et `.chip`, `.progress`. Dans `sections.css` : `.card` (carte de projet : `.card__visual` avec `.browser` et `.device`, puis `.card__body`).
+- **Règles** : un seul bouton principal par bloc, celui de la barre mis à part ; un statut a toujours un texte, jamais la couleur seule ; un lien externe ouvre un nouvel onglet et le dit aux lecteurs d'écran ; casse de phrase partout, sans capitales ; chaque section s'ouvre sur son nom dans le menu (sur-titre, qui nomme aussi la section pour les lecteurs d'écran), puis un titre dont la fin est en italique.
 - **Titres** : un seul `h1` (le nom et le rôle), un `h2` par section, `h3` pour un projet ou une sous-section, `h4` pour un élément de liste.
 
 ## Thème clair et thème sombre
@@ -179,7 +185,7 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 
 | Section | Contenu | Animation |
 | --- | --- | --- |
-| Barre | invite « siya:~/section$ » qui suit la section lue, langue, thème, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), « Me contacter » plein à l'accent ; sur mobile, langue, thème et Menu | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
+| Barre | invite « siya:~/section$ » qui suit la section lue, langue, thème, six onglets (Compétences, Projets, Parcours, Méthode, Journal, À propos), « Me contacter » plein à l'accent, qui devient « Un site pareil » devant les projets ; sur mobile, langue, thème et Menu, et une barre du pouce en bas de l'écran (projets, demande, courriel) | dès 1280 px, onglets centrés sur l'écran ; survol et section lue à l'accent, avec un trait qui se dessine sous l'onglet |
 | Hero | nom, rôle, quinze outils (logo d'une seule couleur et nom écrit, de l'analyse à la mise en ligne, puis les outils d'IA), une phrase et le slogan, « Voir les projets », CV en français et en anglais (celui de la langue de la page d'abord), GitHub, disponibilité, symbole 3D | chaque ligne monte à sa place en CSS, sans jamais être cachée ; symbole qui s'assemble |
 | Bandeau | les étapes, du problème à la maintenance | défilement infini qui suit la vitesse du scroll |
 | Compétences | six couches, de l'analyse du besoin à la mise en ligne ; pour chacune : les outils d'abord, une phrase, trois puces, ce que l'IA y fait et ce que je vérifie, un extrait de code au plus ; l'introduction nomme les méthodes de travail | on parcourt les couches au défilement, une par hauteur d'écran ; sur grand écran, la pile et la progression restent à l'écran et s'allument sur la couche lue ; un clic sur la pile mène à sa couche |
@@ -189,8 +195,26 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 | Méthode | sept étapes, du besoin à la maintenance, lues comme un historique Git (le design et le prototypage avant le développement) | graphe tracé au défilement |
 | Journal | « Ce que j'apprends, au jour le jour » : les trois dernières entrées (note courte lue en entier, article ou ressource) et le lien vers toutes ; absente, avec son lien du menu, tant qu'aucune note n'est publiée | blocs qui montent |
 | À propos | titre, phrase d'accroche avec mots d'accent, présentation | phrase éclairée mot par mot (du gris au blanc, lisible à plus de 7:1 à chaque instant) |
-| Contact | formulaire qui prépare un courriel, aperçu JSON, courriel direct, LinkedIn, GitHub, CV en français et en anglais | aperçu mis à jour à la saisie |
+| Contact | demande de projet en quatre questions, envoyée par le site ; aperçu JSON, courriel direct, LinkedIn, GitHub, CV en français et en anglais | une question à la fois, la suivante arrive par la droite ; aperçu mis à jour à la saisie |
 | Pied de page | signature, horloges Montréal et Douala | une vague gonfle les lettres de la signature, en boucle, tant qu'elle est à l'écran ; à la souris, graisse et chasse suivent le curseur. Le nom tient sur une ou deux lignes selon la largeur, choisi une fois en rejouant la vague hors écran : l'animation ne le fait jamais changer de ligne (la page ne saute plus) |
+
+## Demande de projet
+
+La section Contact pose quatre questions, une à la fois : le projet, les besoins (ou le type de contrat, pour un poste), le délai, puis le nom et le courriel. La demande part du site et arrive dans ma boîte de réception ; répondre au courriel écrit directement à la personne.
+
+- **D'où elle s'ouvre** : la section Contact ; « Un site comme celui-ci » sur chaque site en ligne, qui choisit ce projet comme modèle ; le bouton de la barre, qui prend devant les projets le modèle de la carte affichée ; la barre du pouce sur téléphone et tablette ; un lien de prospection, `/?modele=precious#contact` (`precious`, `glorious-hall`, `lynx-eyes`, `easytravel` ou `erp`).
+- **L'envoi** : `api/demande.js`, une fonction Vercel, vérifie la demande et la confie à [Resend](https://resend.com). Trois variables à poser dans Vercel (Settings, Environment Variables), puis un nouveau déploiement :
+
+| Variable | Valeur |
+| --- | --- |
+| `RESEND_API_KEY` | une clé Resend limitée à l'envoi |
+| `DEMANDE_DE` | l'expéditeur, sur un domaine vérifié dans Resend : `Portfolio <demande@yannsiaka.com>` |
+| `DEMANDE_A` | l'adresse qui reçoit les demandes |
+
+- **Si l'envoi échoue** (variables absentes, Resend injoignable) : rien n'est perdu, la page propose d'ouvrir la même demande dans le logiciel de courriel du visiteur, ou de la copier.
+- **Contre les abus** : un autre site ne peut pas faire envoyer le formulaire par ses visiteurs, taille limitée, réponses hors liste ignorées, champ piège pour les robots, trois demandes envoyées par dix minutes et par adresse (dans la mémoire de l'instance : en cas d'attaque, ajouter une règle de débit sur `/api/demande/` dans le pare-feu de Vercel). Rien n'est enregistré sur le site et les journaux ne contiennent aucune donnée du visiteur.
+- **Sans JavaScript** : les questions s'affichent toutes, le formulaire s'envoie tel quel et une page simple confirme l'envoi.
+- **Ajouter une réponse** : la même valeur dans `index.html`, dans `en/index.html` et dans `CHOIX` (`server/demande.js`). `npm run verify` signale un oubli.
 
 ## Journal
 
@@ -246,12 +270,12 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 - three.js (≈ 140 ko gzip) arrive après la page, quand le navigateur est libre, et seulement si une vraie carte graphique est là : le test (`src/core/gpu.js`) précède le téléchargement, les robots et les outils de mesure ne le paient pas.
 - **Aucun saut au chargement** : en attendant Archivo, le texte s'affiche en Arial à la chasse d'Archivo (`@font-face` « Archivo Repli », `base.css`) et passe à la ligne aux mêmes endroits. Décalage mesuré : 0 à 360, 390 et 412 px, sur l'accueil comme sur le journal, avec un réseau de téléphone.
 - **Ouverture** (Lighthouse, mobile, médiane de cinq passages) : performance 94 (de 92 à 99), accessibilité 100, bonnes pratiques 100, référencement 100 ; plus grand élément affiché vers 2,4 s ; sur ordinateur, 100 partout. Le texte du hero se lit dès la première image ; l'interface démarre après le premier affichage, chaque section dans sa propre tâche ; les révélations passent par IntersectionObserver et Web Animations ; affiches des vidéos, police des mots d'accent et horloges arrivent après le premier écran.
-- **Sécurité** (`vercel.json`) : politique de sécurité du contenu stricte (rien ne se charge ni ne s'exécute hors du site, sauf le lecteur YouTube après un clic ; aucun style ni script en ligne, sauf une ligne autorisée par son empreinte, que `npm run verify` contrôle), pas d'intégration dans un cadre, référent limité, caméra, micro et géolocalisation coupés. Aucun service tiers ni témoin.
+- **Sécurité** (`vercel.json`) : politique de sécurité du contenu stricte (rien ne se charge ni ne s'exécute hors du site, sauf le lecteur YouTube après un clic ; aucun style ni script en ligne, sauf une ligne autorisée par son empreinte, que `npm run verify` contrôle), pas d'intégration dans un cadre, référent limité, caméra, micro et géolocalisation coupés. Aucun témoin, aucune mesure d'audience ; un seul service tiers, Resend, appelé par le serveur quand une demande de projet part.
 - Le rendu 3D s'arrête quand le hero sort de l'écran ou que l'onglet est caché.
 
 ## Ce qui reste à faire
 
-- **Formulaire de contact** : il ouvre le logiciel de courriel du visiteur (lien mailto:). Pour un envoi direct depuis le site, le brancher sur un service (Formspree, Resend…).
+- **Demande de projet** : poser les trois variables de Resend dans Vercel (voir [Demande de projet](#demande-de-projet)). D'ici là, la page propose l'envoi par courriel.
 - **Glorious Hall** : remettre `glorioushall.com` (lien et barre de la maquette) quand le domaine principal sera rétabli.
 - **Prototype Figma de l'ERP** : le lien « Voir le prototype » ne s'ouvre pour les visiteurs que si le fichier est partagé en lecture à toute personne qui a le lien.
 - **Domaine** : en cas de nouveau domaine, changer la ligne de `site.config.js` ; adresses canoniques, versions FR et EN, plan du site, image de partage et flux suivent au build.

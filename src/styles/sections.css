@@ -398,7 +398,7 @@ video.browser__shot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-3);
+  gap: var(--space-1) var(--space-2);
 }
 
 /* jalons d'un produit en construction */
@@ -1040,15 +1040,14 @@ video.browser__shot {
   align-items: start;
 }
 
-/* sans JavaScript, le formulaire et son aperçu s'effacent : restent le courriel, le lien et GitHub */
-.form,
-.preview {
-  display: none;
-}
-
-.js .form {
+.form {
   display: grid;
   gap: var(--space-3);
+}
+
+/* l'aperçu suit la saisie : il n'existe qu'avec JavaScript (le formulaire, lui, s'envoie sans) */
+.preview {
+  display: none;
 }
 
 .js .preview {

@@ -83,8 +83,16 @@ export function scrollToTarget(target, { immediate = false } = {}) {
     target = target.parentElement;
     offset = -headerH;
   }
-  // position calculée depuis la page elle-même (window.scrollY), pas depuis l'état interne de Lenis
-  const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset;
+  // position calculée depuis la page elle-même (window.scrollY), pas depuis l'état interne de Lenis ; un bloc pas encore
+  // révélé attend un peu plus bas (src/sections/reveals.js) : on vise sa place finale
+  const topOf = (el) => {
+    const waiting = el.style.translate;
+    el.style.translate = '';
+    const { top } = el.getBoundingClientRect();
+    el.style.translate = waiting;
+    return top;
+  };
+  const y = typeof target === 'number' ? target : topOf(target) + window.scrollY + offset;
   if (lenis && immediate) {
     // Lenis ne remesure la page qu'un quart de seconde après un changement de hauteur : sans cette mesure, un saut
     // juste après l'épinglage des projets s'arrêterait à l'ancienne fin de page

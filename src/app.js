@@ -10,6 +10,7 @@ import { fireIntro } from './core/state.js';
 import { introDone } from './core/intro.js';
 import { initClocks } from './ui/clocks.js';
 import { initNav } from './ui/nav.js';
+import { initCta } from './ui/cta.js';
 import { initCopy } from './ui/copy.js';
 import { initPause } from './ui/pause.js';
 import { initTheme } from './ui/theme.js';
@@ -88,6 +89,7 @@ function holdHashTarget() {
 
 export async function initApp() {
   initScroll();
+  initCta(); // avant la barre, qui annonce la section lue dès son démarrage
   initNav();
   initPause();
   initTheme();

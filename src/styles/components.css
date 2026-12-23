@@ -52,6 +52,41 @@
   height: var(--icon-ui);
 }
 
+/* bouton à deux libellés empilés, un seul visible et lu : celui de la barre change devant les projets (src/ui/cta.js) */
+.swap {
+  display: inline-grid;
+  overflow: clip;
+}
+
+.swap__item {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition:
+    transform var(--slow) var(--ease-expo),
+    visibility var(--slow);
+}
+
+.swap__item:last-child {
+  transform: translateY(110%);
+  visibility: hidden;
+}
+
+.is-swapped .swap__item:first-child {
+  transform: translateY(-110%);
+  visibility: hidden;
+}
+
+.is-swapped .swap__item:last-child {
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap__item {
+    transition: none;
+  }
+}
+
 /* ---------- lien texte ---------- */
 .link {
   color: var(--text);
