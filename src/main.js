@@ -7,7 +7,7 @@ import './styles/index.css';
 
 import { initApp } from './app.js';
 import { hasGpu } from './core/gpu.js';
-import { introDone } from './core/intro.js';
+import { introDone, introPlays, introStill, signalCalm } from './core/intro.js';
 import { signalGlReady } from './core/state.js';
 
 // l'interface démarre juste après le premier affichage : le hero, écrit en HTML et animé en CSS, n'attend pas les
@@ -51,13 +51,20 @@ const nearScreen = (el, fn) => {
 
 // police des mots d'accent : après le chargement, ou tout de suite si l'adresse vise une section (base.css)
 const accentReady = () => document.documentElement.classList.add('accent-ready');
+/** Pendant l'intro, c'est la dernière chose à mettre en place avant de lui dire que la page est au calme. */
+async function settle() {
+  await introStill(); // chargement plus long que la patience de l'intro : la police attend la fin de ses mouvements
+  accentReady();
+  if (document.fonts) await document.fonts.load('italic 1em "Newsreader Variable"').catch(() => {});
+  requestAnimationFrame(() => setTimeout(signalCalm, 0)); // après la mise en page que la police entraîne
+}
 if (window.location.hash) accentReady();
-else afterLoad(() => whenIdle(accentReady));
+else afterLoad(() => (introPlays ? settle() : whenIdle(accentReady)));
 
 if (navigator.connection && navigator.connection.saveData) {
   signalGlReady(false);
 } else {
-  // après l'intro de la première visite, pour la même raison que les sections (src/app.js)
+  // après l'intro, pour la même raison que les sections (src/app.js)
   afterLoad(() =>
     introDone.then(() =>
       nearScreen(document.getElementById('heroStage'), () =>
