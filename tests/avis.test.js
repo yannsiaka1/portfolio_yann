@@ -9,7 +9,7 @@ import { readReviews, section } from '../scripts/avis.mjs';
 const root = mkdtempSync(join(tmpdir(), 'avis-'));
 const dir = join(root, 'content/avis');
 const write = (name, lines, body = '') => writeFileSync(join(dir, name), `---\n${lines.join('\n')}\n---\n${body}`);
-const BASE = ['nom: Awa <Essai>', 'role: Gérante d\'un salon', 'role_en: Salon owner', 'phrase: L\'essai : une phrase.', 'accord: 2026-12-28'];
+const BASE = ['nom: Awa <Essai>', 'role: Gérante d\'un salon', 'role_en: Salon owner', 'phrase: L\'essai : une phrase !', 'accord: 2026-12-28'];
 
 beforeEach(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -26,7 +26,7 @@ test('sans avis, pas de section ; le modèle et le mode d’emploi ne comptent p
 test('un avis s’affiche dans les deux langues, texte échappé, traduction signalée', () => {
   write('awa.md', [...BASE, 'phrase_en: The trial, one sentence.', 'projet: precious'], '\nPremier paragraphe.\n\nDeuxième <b>.');
   const [fr, en] = ['fr', 'en'].map((lang) => section(readReviews(root), lang));
-  assert.match(fr, /<p>L’essai\u00a0: une phrase\.<\/p>/);
+  assert.match(fr, /<p>L’essai\u00a0: une phrase\u00a0!<\/p>/);
   assert.match(fr, /Awa &lt;Essai&gt;/);
   assert.match(fr, /href="#projet-precious">Voir le projet</);
   assert.match(fr, /Tout lire[\s\S]*Deuxième &lt;b&gt;\./);
