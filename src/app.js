@@ -7,7 +7,7 @@ import { ScrollTrigger } from './core/gsap.js';
 import { hashTarget } from './core/env.js';
 import { initScroll, scrollToTarget } from './core/scroll.js';
 import { EVT_PROJECT, fireIntro } from './core/state.js';
-import { introDone } from './core/intro.js';
+import { introDone, introStill } from './core/intro.js';
 import { initClocks } from './ui/clocks.js';
 import { initNav } from './ui/nav.js';
 import { initCta } from './ui/cta.js';
@@ -92,6 +92,7 @@ function holdHashTarget() {
 }
 
 export async function initApp() {
+  await introStill(); // script arrivé tard, l'intro déjà en mouvement : tout attend sa fin
   initScroll();
   initCta(); // avant la barre, qui annonce la section lue dès son démarrage
   initNav();
@@ -105,7 +106,7 @@ export async function initApp() {
   fireIntro();
   const arrival = holdHashTarget();
   arrival.jump();
-  // à la première visite, les sections attendent la fin de l'intro : les préparer pendant qu'elle joue la ferait saccader
+  // les sections attendent la fin de l'intro : les préparer pendant qu'elle joue la ferait saccader
   await introDone;
 
   const sections = [initPosters, initReveals, initProjects, initMarquee, initSkills, initMethod, initContact, initClocks, initFooter];

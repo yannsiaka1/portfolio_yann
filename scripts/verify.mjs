@@ -13,8 +13,9 @@
 //                          politique de sécurité, aucun défilement horizontal de 320 à 2 560 px, aucune erreur
 //                          d'accessibilité (axe, WCAG 2.2 AA, et texte contrasté à 7:1, règle du projet) dans le thème
 //                          sombre comme dans le clair, barre sur une ligne, cibles de 48 px, un lien vers une section
-//                          ouvre la page sur elle, le bouton de thème change le thème et le retient, l'intro joue à la
-//                          première visite seulement, se passe d'un toucher et pose ses lettres sur celles du titre,
+//                          ouvre la page sur elle, le bouton de thème change le thème et le retient, l'intro joue à
+//                          chaque chargement, sans à-coup sur un processeur quatre fois plus lent, se passe d'un
+//                          toucher et pose ses lettres sur celles du titre,
 //                          une demande de projet part d'une carte et arrive, avec ou sans JavaScript, et une panne de
 //                          l'envoi laisse la demande prête à partir par courriel, un projet se voit sans défiler et
 //                          son aperçu s'ouvre, se ferme et mène à la demande comme au détail
@@ -31,6 +32,7 @@ import { extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { CHOIX } from '../server/demande.js';
+import { PACE, T } from '../src/intro/timeline.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -265,6 +267,17 @@ if (!browser) {
   fail('aucun navigateur trouvé : installer Google Chrome, ou lancer CHROME_PATH=/chemin/vers/chrome npm run verify');
 }
 
+/** Ouvre les pages sans l'intro, dont le premier geste ne sert qu'à la passer : l'attribut qui l'annonce est retiré avant
+ *  que le script en ligne de <head> ne le lise. */
+const withoutIntro = (target) =>
+  target.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.documentElement) return;
+      delete document.documentElement.dataset.intro;
+      observer.disconnect();
+    }).observe(document, { childList: true });
+  });
+
 const problems = [];
 try {
   // a) erreurs et violations de la politique de sécurité, animations actives, toutes les pages
@@ -428,7 +441,7 @@ try {
   //    prime sur le réglage de l'appareil
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
-    await context.addInitScript(() => localStorage.setItem('intro', '1')); // pas l'intro, dont le premier geste ne sert qu'à la passer
+    await withoutIntro(context);
     const page = await context.newPage();
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
@@ -462,7 +475,7 @@ try {
   // thème sans ouvrir le menu
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
-    await context.addInitScript(() => localStorage.setItem('intro', '1')); // pas l'intro, dont le premier geste ne sert qu'à la passer
+    await withoutIntro(context);
     const page = await context.newPage();
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     const r = await page.evaluate(() => {
@@ -481,25 +494,29 @@ try {
   if (problems.length) fail('bouton de thème', problems);
   ok('le bouton de thème, dans la barre sur ordinateur comme sur téléphone, change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
 
-  // f) intro « Siya » : à la première visite de l'accueil seulement ; jamais vers une section ni avec « réduire les
-  //    animations » ; un toucher la passe ; le pied de page la rejoue ; ses lettres se posent sur celles du titre
+  // f) intro « Siya » : à chaque chargement de l'accueil ; jamais vers une section ni avec « réduire les animations » ; un
+  //    toucher la passe ; le pied de page la rejoue ; ses lettres se posent sur celles du titre
   const intro = (page) =>
     page.evaluate(() => ({
       plays: document.documentElement.classList.contains('has-intro'),
       left: document.getElementById('intro').childElementCount,
-      replay: !document.getElementById('introReplay').hidden,
+      calm: !!window.__calm,
       top: window.scrollY,
     }));
+  const introOver = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('has-intro'), null, { timeout: 15000 }).then(() => true, () => false);
   for (const [path, width, height] of [['/', 390, 844], ['/en/', 1440, 900]]) {
     const phone = width < 800;
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', isMobile: phone, hasTouch: phone });
+    await context.addInitScript(() => window.addEventListener('pf:intro-calme', () => (window.__calm = true)));
     const page = await context.newPage();
-    // l'horloge est avancée à la main, jusqu'à l'instant où les lettres sont posées et la page encore couverte
-    await page.clock.install();
+    // l'horloge est figée, puis avancée à la main jusqu'à l'instant où la dernière lettre se pose
+    await page.clock.install({ time: 1e12 });
+    await page.clock.pauseAt(1e12 + 1000);
     await page.goto(origin + path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    if (!(await intro(page)).plays) problems.push(`${path} : l’intro ne joue pas à la première visite`);
-    await page.clock.runFor(1755);
+    if (!(await intro(page)).plays) problems.push(`${path} : l’intro ne joue pas au chargement`);
+    await page.evaluate(() => window.dispatchEvent(new Event('pf:intro-calme')));
+    await page.clock.runFor((T.fly + 3 * T.flyStep + T.flyFor) * PACE + 48);
     const gaps = await page.evaluate(() => {
       const size = parseFloat(getComputedStyle(document.querySelector('.hero__name')).fontSize);
       const lines = [...document.querySelectorAll('.hero__name-line')];
@@ -511,17 +528,29 @@ try {
       };
       // bord gauche du « S » et du « Y » dans leur chasse, en millièmes de cadratin
       return [[0, 56.2, lines[1]], [2, 17.8, lines[0]]].map(([i, bearing, line]) => {
-        const drawn = document.querySelectorAll('.intro__svg .intro__ink path')[i].getBoundingClientRect();
-        return Math.abs(drawn.left - (bearing * size) / 1000 - letter(line).left);
+        const drawn = document.querySelectorAll('.intro__svg .intro__ink path')[i];
+        return drawn ? Math.abs(drawn.getBoundingClientRect().left - (bearing * size) / 1000 - letter(line).left) : NaN;
       });
     });
     if (gaps.some((g) => !(g < 1))) problems.push(`${path} : les lettres de l’intro se posent à ${gaps.map((g) => g.toFixed(1)).join(' et ')} px de celles du titre`);
-    await page.clock.runFor(3000);
+    // la page est ouverte, le point ambre finit de changer de couleur : un bouton agit déjà au premier toucher
+    await page.clock.runFor((T.cool - T.fly - 3 * T.flyStep - T.flyFor) * PACE + 52);
+    const button = await page.locator('.hero__actions .btn--primary').boundingBox();
+    if (phone) await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+    else await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+    await page.clock.resume();
+    await page.waitForFunction(() => window.scrollY > 100, null, { timeout: 4000 }).catch(() => problems.push(`${path} : un bouton touché juste après l’ouverture de la page ne répond pas`));
+    await page.waitForTimeout(1800); // le temps d'arriver au formulaire
     const end = await intro(page);
     if (end.plays || end.left) problems.push(`${path} : l’intro ne laisse pas la place à la page`);
-    await page.clock.resume();
+    // elle rejoue au chargement suivant ; page rechargée plus bas, elle la rend là où elle était
+    await page.evaluate(() => window.scrollTo({ top: 2400, behavior: 'instant' }));
     await page.reload({ waitUntil: 'load' });
-    if ((await intro(page)).plays) problems.push(`${path} : l’intro rejoue à la deuxième visite`);
+    if (!(await intro(page)).plays) problems.push(`${path} : l’intro ne rejoue pas au deuxième chargement`);
+    if (!(await introOver(page))) problems.push(`${path} : l’intro ne se termine pas quand la page est rechargée plus bas`);
+    const low = await intro(page);
+    if (Math.abs(low.top - 2400) > 120) problems.push(`${path} : après l’intro, la page rechargée à 2 400 px se retrouve à ${Math.round(low.top)} px`);
+    if (!low.calm) problems.push(`${path} : la page ne dit jamais à l’intro qu’elle est prête (pf:intro-calme) : elle attendrait pour rien à chaque chargement`);
     // relecture depuis le pied de page, puis un geste la passe
     await page.waitForFunction(() => !document.getElementById('introReplay').hidden, null, { timeout: 8000 }).catch(() => problems.push(`${path} : « Rejouer l’intro » reste caché`));
     await page.locator('#introReplay button').click();
@@ -544,8 +573,35 @@ try {
     if ((await intro(page)).plays) problems.push(`l’intro joue ${why}`);
     await context.close();
   }
-  if (problems.length) fail('intro de la première visite', problems);
-  ok('l’intro joue à la première visite seulement, se pose sur le titre, se passe d’un geste et se rejoue depuis le pied de page');
+  // aucune image ne se fait attendre pendant ses mouvements, sur un processeur quatre fois plus lent : rien d'autre ne
+  // travaille à ce moment-là. Meilleur de trois essais, pour qu'un ordinateur occupé ailleurs ne fausse pas le résultat.
+  {
+    const waits = [];
+    while (waits.length < 3 && !waits.some((ms) => ms <= 50)) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const page = await context.newPage();
+      await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      await page.addInitScript(() => {
+        window.__wait = 0;
+        window.addEventListener('pf:intro-end', () => (window.__opened = true)); // page entièrement ouverte
+        let last = 0;
+        const frame = (now) => {
+          const moving = !window.__opened && document.querySelector('.intro.is-moving');
+          if (moving && last) window.__wait = Math.max(window.__wait, now - last);
+          last = moving ? now : 0;
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      });
+      await page.goto(origin + '/', { waitUntil: 'load' });
+      await page.waitForFunction(() => window.__opened, null, { timeout: 15000 }).catch(() => problems.push('processeur lent : l’intro ne s’ouvre pas'));
+      waits.push(await page.evaluate(() => window.__wait));
+      await context.close();
+    }
+    if (!waits.some((ms) => ms <= 50)) problems.push(`l’intro saccade sur un processeur quatre fois plus lent : une image s’est fait attendre ${waits.map(Math.round).join(', puis ')} ms (50 au plus)`);
+  }
+  if (problems.length) fail('intro', problems);
+  ok('l’intro joue à chaque chargement, sans à-coup, se pose sur le titre, rend la page où elle était, se passe d’un geste et se rejoue depuis le pied de page');
 
   // g) demande de projet : au doigt, d'une carte jusqu'à l'envoi ; à la souris, par le bouton de la barre devant un
   //    projet, avec une panne de l'envoi ; par un lien de prospection ; puis sans JavaScript
@@ -565,7 +621,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, ...options });
     const page = await context.newPage();
     page.on('pageerror', (e) => problems.push(`${path} à ${width} px : ${e.message}`));
-    if (options.javaScriptEnabled !== false) await page.addInitScript(() => localStorage.setItem('intro', '1'));
+    if (options.javaScriptEnabled !== false) await withoutIntro(page);
     await page.goto(origin + path, { waitUntil: 'networkidle' });
     return page;
   };

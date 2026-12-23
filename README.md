@@ -63,7 +63,7 @@ src/
 ├── core/
 │   ├── env.js             préférences de l'appareil (souris, tactile, mouvement réduit), jetons, utilitaires DOM
 │   ├── state.js           état partagé avec la scène 3D, pause globale des animations, changement de thème
-│   ├── intro.js           promesse tenue quand l'intro laisse la place à la page
+│   ├── intro.js           ce qui doit se faire avant ou après l'intro, jamais pendant ses mouvements
 │   ├── i18n.js            langue de la page, pour les textes écrits par les scripts : t({ fr, en })
 │   ├── gsap.js            GSAP + ScrollTrigger enregistrés une seule fois
 │   ├── scroll.js          défilement doux Lenis, synchronisé avec ScrollTrigger et avec le focus clavier
@@ -81,7 +81,8 @@ src/
 │   └── copy.js            bouton « Copier l'adresse » et son message
 ├── sections/              éventail du premier écran et aperçu d'un projet (teaser.js), révélations, bandeau, projets (épinglés ou empilés, vidéo de l'ERP), compétences (six couches parcourues au défilement), méthode, contact, pied de page
 ├── intro/
-│   ├── intro.js           intro « Siya » de la première visite, dessinée en SVG
+│   ├── intro.js           intro « Siya », dessinée en SVG à chaque chargement de l'accueil
+│   ├── timeline.js        son rythme : le seul fichier à modifier pour la ralentir ou l'accélérer
 │   └── traces.json        contours des lettres, générés par scripts/intro-traces.py
 ├── hero/
 │   ├── scene.js           scène three.js : rendu, interactions, boucle d'animation
@@ -177,12 +178,13 @@ Les mêmes panneaux de verre se recomposent en sept symboles, environ toutes les
 
 ## Intro « Siya »
 
-À la première visite de l'accueil, le terminal tape `$ whoami` et le site répond « Siya » : le curseur ambre écrit le mot, saute et devient le point du « i ». Les lettres rejoignent ensuite le titre (« ya » ouvre « Yann », « Si » ouvre « Siaka ») et la page s'ouvre en cercle depuis ce point. Le titre est en place à 1,8 s, la page entière à 2,4 s.
+À chaque chargement de l'accueil, le terminal tape `$ whoami` et le site répond « Siya » : le curseur ambre descend à la ligne, écrit le mot, saute et devient le point du « i ». Les lettres rejoignent ensuite le titre (« ya » ouvre « Yann », « Si » ouvre « Siaka ») et la page s'ouvre en cercle depuis ce point. Le titre est en place à 3 s, la page entière à 3,8 s.
 
-- **Quand elle joue** : une seule fois par navigateur (clé `intro` du stockage local), jamais avec « réduire les animations », jamais quand l'adresse vise une section (`/#contact`). Le script en ligne de `<head>` en décide avant le premier affichage. Un toucher, une touche ou la molette la passe ; « Rejouer l'intro », dans le pied de page, la relance.
-- **Ce qu'elle ne retarde pas** : la page est affichée dessous dès le premier instant. Les moteurs de recherche et les lecteurs d'écran ne l'attendent pas. Les sections et la scène 3D se préparent juste après, pour qu'elle reste fluide sur un téléphone moyen.
+- **Quand elle joue** : à chaque chargement de l'accueil, en français et en anglais ; jamais avec « réduire les animations », jamais quand l'adresse vise une section (`/#contact`). Le script en ligne de `<head>` en décide avant le premier affichage. Un toucher, une touche ou la molette la passe ; « Rejouer l'intro », dans le pied de page, la relance. Quand la page est rechargée plus bas, le cercle s'ouvre directement depuis le mot, sur l'endroit où l'on était.
+- **Pourquoi elle reste fluide** : rien d'autre ne travaille pendant ses mouvements. La page se prépare pendant la frappe de « whoami », puis dit qu'elle est prête (`pf:intro-calme`) ; le retour à la ligne l'attend, 1,5 s au plus. Les sections et la scène 3D se préparent après l'ouverture. Sur un processeur quatre fois plus lent, aucune image ne se fait attendre plus de 50 ms ; `npm run verify` le contrôle.
+- **Ce qu'elle ne retarde pas** : la page est affichée dessous dès le premier instant. Les moteurs de recherche et les lecteurs d'écran ne l'attendent pas.
 - **Si le script n'arrive pas** : la couche disparaît d'elle-même après 4 s, et les sections démarrent au plus tard après 4,5 s.
-- **La modifier** : le déroulé est l'objet `T` de `src/intro/intro.js`, en millisecondes. Les couleurs viennent des jetons, dans les deux thèmes. Changer la police ou la graisse du nom demande de relancer `scripts/intro-traces.py`.
+- **La ralentir ou l'accélérer** : `PACE`, dans `src/intro/timeline.js`. À 1.2, tout dure 20 % de plus ; à 0.8, 20 % de moins. Le même fichier donne l'instant de chaque étape. Les couleurs viennent des jetons, dans les deux thèmes. Changer la police ou la graisse du nom demande de relancer `scripts/intro-traces.py`.
 
 ## Sections
 
@@ -290,7 +292,7 @@ Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux page
 - **Vidéos des prototypes** : lecture automatique, muettes, dès qu'elles arrivent à l'écran, sur ordinateur comme sur mobile ; arrêt hors de l'écran. Si un téléphone refuse la lecture automatique (mode économie d'énergie, données limitées), la vidéo repart au premier toucher. Jamais de lecture automatique avec « réduire les animations » : le bouton de lecture reste là.
 - three.js (≈ 140 ko gzip) arrive après la page, quand le navigateur est libre, et seulement si une vraie carte graphique est là : le test (`src/core/gpu.js`) précède le téléchargement, les robots et les outils de mesure ne le paient pas.
 - **Aucun saut au chargement** : en attendant Archivo, le texte s'affiche en Arial à la chasse d'Archivo (`@font-face` « Archivo Repli », `base.css`) et passe à la ligne aux mêmes endroits. Décalage mesuré : 0 à 360, 390 et 412 px, sur l'accueil comme sur le journal, avec un réseau de téléphone.
-- **Ouverture** (Lighthouse, mobile, médiane de cinq passages) : performance 94 (de 92 à 99), accessibilité 100, bonnes pratiques 100, référencement 100 ; plus grand élément affiché vers 2,4 s ; sur ordinateur, 100 partout. Le texte du hero se lit dès la première image ; l'interface démarre après le premier affichage, chaque section dans sa propre tâche ; les révélations passent par IntersectionObserver et Web Animations ; affiches des vidéos, police des mots d'accent et horloges arrivent après le premier écran.
+- **Ouverture** (Lighthouse, mobile, médiane de cinq passages) : performance 95 (de 95 à 98), accessibilité 100, bonnes pratiques 100, référencement 100 ; plus grand élément affiché vers 1,7 s ; sur ordinateur, 100 partout. Le texte du hero se lit dès la première image ; l'interface démarre après le premier affichage, chaque section dans sa propre tâche ; les révélations passent par IntersectionObserver et Web Animations ; affiches des vidéos, police des mots d'accent et horloges arrivent après le premier écran.
 - **Sécurité** (`vercel.json`) : politique de sécurité du contenu stricte (rien ne se charge ni ne s'exécute hors du site, sauf le lecteur YouTube après un clic ; aucun style ni script en ligne, sauf une ligne autorisée par son empreinte, que `npm run verify` contrôle), pas d'intégration dans un cadre, référent limité, caméra, micro et géolocalisation coupés. Aucun témoin, aucune mesure d'audience ; un seul service tiers, Resend, appelé par le serveur quand une demande de projet part.
 - Le rendu 3D s'arrête quand le hero sort de l'écran ou que l'onglet est caché.
 

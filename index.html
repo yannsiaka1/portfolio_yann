@@ -29,12 +29,12 @@
   <!-- journal:start --><link rel="alternate" type="application/atom+xml" title="Journal de Yann Siaka" vite-ignore href="./journal/feed.xml"><!-- journal:end -->
   <!-- JavaScript présent : les comportements interactifs s’activent (menu mobile, onglets). Ce script est le même
        sur toutes les pages : son empreinte est autorisée par la politique de sécurité (vercel.json), vérifiée par npm run verify. -->
-  <script>(function(d){d.classList.add('js');var t,v;try{t=localStorage.getItem('theme');v=localStorage.getItem('intro')}catch(e){v=1}d.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if('intro'in d.dataset&&!v&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('has-intro')})(document.documentElement)</script>
+  <script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if('intro'in d.dataset&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('has-intro')})(document.documentElement)</script>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
 <a class="btn btn--secondary skip-link" href="#main">Aller au contenu</a>
-<!-- Intro « Siya » de la première visite, dessinée par src/intro/intro.js ; masquée partout ailleurs (intro.css). -->
+<!-- Intro « Siya », dessinée par src/intro/intro.js à chaque chargement ; masquée partout ailleurs (intro.css). -->
 <div class="intro" id="intro" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 

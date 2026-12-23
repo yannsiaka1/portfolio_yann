@@ -1,4 +1,4 @@
-/* Intro « Siya » (src/intro/intro.js), à la première visite de l'accueil. La couche existe dans la page dès le premier
+/* Intro « Siya » (src/intro/intro.js), à chaque chargement de l'accueil. La couche existe dans la page dès le premier
    affichage, dans la couleur du fond : pas d'éclair du hero avant le premier dessin. Elle passe sous le grain, qui reste
    le même du début à la fin. Le titre et le hero sont affichés dessous tout du long. */
 .intro {
@@ -57,7 +57,8 @@
   }
 }
 
-/* le reste du hero attend que la page s'ouvre pour monter ; le nom, lui, est déjà en place : les lettres s'y posent */
-.has-intro:not(.intro-open) .hero :not(.hero__name-line) {
+/* le reste du hero attend que la page s'ouvre pour monter (src/intro/intro.js le relance) ; le nom, lui, est déjà en
+   place : les lettres s'y posent */
+.has-intro .hero :not(.hero__name-line) {
   animation-play-state: paused;
 }
