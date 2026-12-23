@@ -190,6 +190,7 @@
   /* ---------- journal ---------- */
   --notes-meta-w: 12rem; /* colonne de la date, dès 768 px */
   --notes-meta-nudge: 0.375rem; /* la date s'aligne sur la première ligne du titre */
+  --journal-title-gap: 0.1em; /* entre les deux lignes du titre du journal : le « j » du haut ne touche pas le « l » du bas */
   --note-head-w: 60rem; /* en-tête d'une note : titre sur deux ou trois lignes */
 
   /* ---------- mouvement ---------- */
