@@ -299,13 +299,13 @@ Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux page
 - **Demande de projet** : poser les trois variables de Resend dans Vercel (voir [Demande de projet](#demande-de-projet)). D'ici là, la page propose l'envoi par courriel.
 - **Glorious Hall** : remettre `glorioushall.com` (lien et barre de la maquette) quand le domaine principal sera rétabli.
 - **Prototype Figma de l'ERP** : le lien « Voir le prototype » ne s'ouvre pour les visiteurs que si le fichier est partagé en lecture à toute personne qui a le lien.
-- **Domaine** : en cas de nouveau domaine, changer la ligne de `site.config.js` ; adresses canoniques, versions FR et EN, plan du site, image de partage et flux suivent au build.
 
 ## Déploiement
 
 Le build utilise des chemins relatifs (`base: './'`) : `dist/` fonctionne à la racine d'un domaine comme dans un sous-dossier. Il produit deux pages, `dist/index.html` (français) et `dist/en/index.html` (anglais), qui partagent les mêmes fichiers de `dist/assets/`.
 
-- **Vercel** : commande `npm run build`, dossier `dist` ; `vercel.json` ajoute les en-têtes de sécurité et de cache, et la page 404.
+- **Adresse** : [www.yannsiaka.com](https://www.yannsiaka.com/), écrite une seule fois, dans `site.config.js` ; adresses canoniques, versions FR et EN, plan du site, image de partage et flux suivent au build. `yannsiaka.com` y renvoie par un réglage de Vercel, l'ancienne adresse `portfolioyann-wine.vercel.app` par `vercel.json`, page par page.
+- **Vercel** : commande `npm run build`, dossier `dist` ; `vercel.json` ajoute les redirections, les en-têtes de sécurité et de cache, et la page 404.
 - **Netlify** : même build ; les en-têtes de `vercel.json` sont à reporter dans `netlify.toml`.
 - **GitHub Pages** : publier le contenu de `dist/`.
 
