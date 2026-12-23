@@ -130,6 +130,7 @@
 
 .section-head .journal__title em {
   display: block;
+  margin-top: var(--journal-title-gap);
 }
 
 /* ---------- page d'une note ---------- */
