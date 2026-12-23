@@ -1,4 +1,22 @@
-/* Base : remise à zéro, rôles typographiques des titres, focus, utilitaires. */
+/* Base : police d'attente, remise à zéro, rôles typographiques des titres, focus, utilitaires. */
+
+/* En attendant Archivo (90 ko), le texte s'affiche en Arial à la chasse d'Archivo : il passe à la ligne aux mêmes
+   endroits, et rien ne saute quand la vraie police arrive. Mesuré sur les textes de la page. Android n'a pas Arial ; sa
+   police, Roboto, a déjà la chasse d'Archivo à 1 % près. */
+@font-face {
+  font-family: "Archivo Repli";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 100 599;
+  size-adjust: 98.4%;
+}
+
+@font-face {
+  font-family: "Archivo Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 600 900;
+  size-adjust: 95.5%;
+}
+
 *,
 *::before,
 *::after {

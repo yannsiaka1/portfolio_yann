@@ -118,6 +118,14 @@
   text-wrap: balance;
 }
 
+/* sur un petit écran, les mots en italique ont toujours leur ligne : le titre garde le même nombre de lignes quand la
+   police d'accent arrive, et la page ne saute pas (« Read, watched, kept. » passait de deux lignes à une) */
+@media (max-width: 47.99rem) {
+  .section-head .journal__title em {
+    display: block;
+  }
+}
+
 /* ---------- page d'une note ---------- */
 .note__head {
   display: grid;
