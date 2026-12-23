@@ -13,7 +13,7 @@ const SAMPLE = 'modele.md';
 const HOME = { '/index.html': 'fr', '/en/index.html': 'en' };
 const MARK = '<!-- avis -->';
 const KEYS = ['nom', 'role', 'role_en', 'projet', 'langue', 'phrase', 'phrase_en', 'phrase_fr', 'photo', 'accord', 'draft'];
-const PROJECTS = ['precious', 'glorious-hall', 'lynx-eyes', 'easytravel', 'easy-life', 'erp']; // #projet-… de la page
+const PROJECTS = ['precious', 'glorious-hall', 'veille-animation', 'lynx-eyes', 'easytravel', 'easy-life', 'erp']; // #projet-… de la page
 const LANGS = ['fr', 'en'];
 
 const TEXT = {

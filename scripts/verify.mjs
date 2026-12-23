@@ -727,11 +727,23 @@ try {
 
   // h) premier écran : un projet se voit sans défiler, sur les petits écrans aussi ; sa carte ouvre l'aperçu, qui se
   //    ferme au clavier en rendant le focus, et mène à la demande (au doigt) comme au détail du projet (à la souris)
-  for (const [width, height] of [[360, 640], [390, 664], [768, 1024], [1280, 640], [1366, 650], [1440, 900], [1920, 950]]) {
+  for (const [width, height] of [[360, 640], [390, 664], [768, 1024], [1024, 768], [1280, 640], [1366, 650], [1440, 900], [1920, 950]]) {
     const page = await visit('/', { width, height, isMobile: width < 800, hasTouch: width < 800 });
     await page.waitForTimeout(1300); // la carte est arrivée à sa place
     const seen = await page.evaluate(() => Math.round(innerHeight - document.querySelectorAll('.teaser__card')[innerWidth < 1024 ? 0 : 2].getBoundingClientRect().top));
     if (seen < 40) problems.push(`à ${width} × ${height}, on ne voit que ${seen} px du premier projet sans défiler (attendu : 40 au moins)`);
+    // sur l'éventail, chaque carte recouvre un peu la précédente : le nom et la nature du projet restent entiers
+    const covered = await page.evaluate(() => {
+      if (innerWidth < 1024) return [];
+      document.querySelector('.teaser').scrollIntoView({ block: 'center', behavior: 'instant' });
+      return [...document.querySelectorAll('.teaser__name, .teaser__kind')].filter((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const box = range.getBoundingClientRect();
+        return document.elementFromPoint(box.right - 1, (box.top + box.bottom) / 2)?.closest('.teaser__card') !== el.parentElement;
+      }).map((el) => el.textContent);
+    });
+    if (covered.length) problems.push(`à ${width} px, la carte suivante cache la fin de « ${covered.join(' », « ')} » sur l’éventail`);
     await page.context().close();
   }
   for (const [width, before] of [[960, '.hero__more'], [1440, '.hero__text']]) {

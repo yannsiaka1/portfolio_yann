@@ -16,7 +16,7 @@ Un fichier par personne. Chacun devient une carte de la section « Avis », entr
 | `phrase` | oui | une phrase de son message, telle qu'elle a été écrite |
 | `phrase_en` ou `phrase_fr` | non | sa traduction pour l'autre page, qui dit alors « Traduit » ; sans elle, l'original s'affiche avec sa langue |
 | `langue` | non | la langue du message : `fr` (par défaut) ou `en` |
-| `projet` | non | `precious`, `glorious-hall`, `lynx-eyes`, `easytravel`, `easy-life` ou `erp` : ajoute « Voir le projet » |
+| `projet` | non | `precious`, `glorious-hall`, `veille-animation`, `lynx-eyes`, `easytravel`, `easy-life` ou `erp` : ajoute « Voir le projet » |
 | `photo` | non | une image carrée de `images/`, en WebP, 192 px de côté |
 | `accord` | pour publier | la date (`AAAA-MM-JJ`) où la personne a accepté d'être citée avec son nom |
 | `draft` | non | `true` : visible avec `npm run dev` et sur les aperçus Vercel, jamais en ligne |

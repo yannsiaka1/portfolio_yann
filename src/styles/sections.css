@@ -121,6 +121,10 @@
   --tint: var(--tint-glorious);
 }
 
+.card--veille {
+  --tint: var(--tint-veille);
+}
+
 .card--lynx {
   --tint: var(--tint-lynx);
 }
