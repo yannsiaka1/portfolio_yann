@@ -755,8 +755,14 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const page = await visit('/en/#projet-lynx-eyes', { width, height, isMobile: width < 800, hasTouch: width < 800 });
     await page.waitForTimeout(1200);
-    const shown = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card')?.querySelector('.card__title').id);
-    if (shown !== 'projet-lynx-eyes') problems.push(`/en/#projet-lynx-eyes à ${width} px s’ouvre sur « ${shown || 'aucune carte'} »`);
+    const shown = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      const at = cards.indexOf(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.card'));
+      const two = (n) => String(n).padStart(2, '0');
+      return { id: cards[at]?.querySelector('.card__title').id, count: document.getElementById('projectsCount').textContent, due: `${two(at + 1)} / ${two(cards.length)}` };
+    });
+    if (shown.id !== 'projet-lynx-eyes') problems.push(`/en/#projet-lynx-eyes à ${width} px s’ouvre sur « ${shown.id || 'aucune carte'} »`);
+    else if (width >= 1024 && shown.count !== shown.due) problems.push(`/en/#projet-lynx-eyes à ${width} px : le compteur affiche « ${shown.count} », au lieu de « ${shown.due} »`);
     await page.context().close();
   }
   const preview = (page) => page.evaluate(() => ({ open: document.getElementById('apercu').open, title: document.getElementById('apercuTitle').textContent, focus: document.activeElement.id || document.activeElement.getAttribute('href'), locked: document.documentElement.classList.contains('is-locked') }));

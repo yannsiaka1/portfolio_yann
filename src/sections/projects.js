@@ -207,6 +207,7 @@ export function initProjects() {
       // créée après les révélations des sections suivantes, que son épinglage décale : recalculée avant elles
       refreshPriority: 2,
       onToggle: applyVideo,
+      onRefresh: sync, // un recalcul replace les cartes sans prévenir : arrivée par un lien vers un projet, par exemple
     });
     deck = { st, tl, rest, period, duration };
     sync();
