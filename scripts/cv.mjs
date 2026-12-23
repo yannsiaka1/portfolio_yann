@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE_URL } from '../site.config.js';
 import { CV } from './cv/contenu.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -72,6 +73,10 @@ h2 { margin: 7.5pt 0 3pt; padding-bottom: 1.2pt; border-bottom: 0.75pt solid #a9
 .langue b { font-size: 10pt; color: #1b3654; }
 `;
 
+// l'adresse du site vient de site.config.js ; elle s'écrit sans www, et le CV anglais ouvre la version anglaise
+const SITE = new URL(SITE_URL).host.replace(/^www\./, '');
+const siteLink = (lang) => `${SITE_URL}/${lang === 'en' ? 'en/' : ''}`;
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function page(lang, c) {
@@ -82,7 +87,7 @@ function page(lang, c) {
 <header class="tete">
   <h1 class="nom">${esc(c.nom)}</h1>
   <p class="accroche">${esc(c.accroche)}</p>
-  <p class="contact">${esc(contact.ville)}${sep}<a href="mailto:${esc(contact.courriel)}">${esc(contact.courriel)}</a>${sep}GitHub${esc(c.deuxPoints)}<a href="https://github.com/${esc(contact.github)}">${esc(contact.github)}</a>${sep}LinkedIn${esc(c.deuxPoints)}<a href="https://www.linkedin.com/in/${esc(contact.linkedin)}/">${esc(contact.linkedin)}</a></p>
+  <p class="contact">${esc(contact.ville)}${sep}<a href="${esc(siteLink(lang))}">${esc(SITE)}</a>${sep}<a href="mailto:${esc(contact.courriel)}">${esc(contact.courriel)}</a>${sep}GitHub${esc(c.deuxPoints)}<a href="https://github.com/${esc(contact.github)}">${esc(contact.github)}</a>${sep}LinkedIn${esc(c.deuxPoints)}<a href="https://www.linkedin.com/in/${esc(contact.linkedin)}/">${esc(contact.linkedin)}</a></p>
 </header>
 <h2>${esc(c.rubriques.profil)}</h2>
 <p class="profil">${esc(c.profil)}</p>

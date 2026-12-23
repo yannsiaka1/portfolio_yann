@@ -217,7 +217,7 @@ Une carte de l'éventail s'ouvre en cercle, depuis l'endroit touché, sur tout l
 La section Contact pose quatre questions, une à la fois : le projet, les besoins (ou le type de contrat, pour un poste), le délai, puis le nom et le courriel. La demande part du site et arrive dans ma boîte de réception ; répondre au courriel écrit directement à la personne.
 
 - **D'où elle s'ouvre** : la section Contact ; « Un site comme celui-ci » sur chaque site en ligne, qui choisit ce projet comme modèle ; le bouton de la barre, qui prend devant les projets le modèle de la carte affichée ; la barre du pouce sur téléphone et tablette ; un lien de prospection, `/?modele=precious#contact` (`precious`, `glorious-hall`, `lynx-eyes`, `easytravel` ou `erp`).
-- **L'envoi** : `api/demande.js`, une fonction Vercel, vérifie la demande et la confie à [Resend](https://resend.com). Trois variables à poser dans Vercel (Settings, Environment Variables), puis un nouveau déploiement :
+- **L'envoi** : `api/demande.js`, une fonction Vercel, vérifie la demande et la confie à [Resend](https://resend.com). En service depuis le 22 décembre 2026, avec trois variables posées dans Vercel (Settings, Environment Variables) pour la production seulement ; en changer une demande un nouveau déploiement :
 
 | Variable | Valeur |
 | --- | --- |
@@ -225,7 +225,8 @@ La section Contact pose quatre questions, une à la fois : le projet, les besoin
 | `DEMANDE_DE` | l'expéditeur, sur un domaine vérifié dans Resend : `Portfolio <demande@yannsiaka.com>` |
 | `DEMANDE_A` | l'adresse qui reçoit les demandes |
 
-- **Si l'envoi échoue** (variables absentes, Resend injoignable) : rien n'est perdu, la page propose d'ouvrir la même demande dans le logiciel de courriel du visiteur, ou de la copier.
+- **Le domaine** `yannsiaka.com` est vérifié dans Resend par trois enregistrements DNS, tenus dans Vercel : `resend._domainkey`, `send` et `rsend`. Les supprimer arrête l'envoi.
+- **Si l'envoi échoue** (variables absentes, comme sur les aperçus de branche, ou Resend injoignable) : rien n'est perdu, la page propose d'ouvrir la même demande dans le logiciel de courriel du visiteur, ou de la copier.
 - **Contre les abus** : un autre site ne peut pas faire envoyer le formulaire par ses visiteurs, taille limitée, réponses hors liste ignorées, champ piège pour les robots, trois demandes envoyées par dix minutes et par adresse (dans la mémoire de l'instance : en cas d'attaque, ajouter une règle de débit sur `/api/demande/` dans le pare-feu de Vercel). Rien n'est enregistré sur le site et les journaux ne contiennent aucune donnée du visiteur.
 - **Sans JavaScript** : les questions s'affichent toutes, le formulaire s'envoie tel quel et une page simple confirme l'envoi.
 - **Ajouter une réponse** : la même valeur dans `index.html`, dans `en/index.html` et dans `CHOIX` (`server/demande.js`). `npm run verify` signale un oubli.
@@ -273,7 +274,8 @@ Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux page
 ## CV
 
 - **Deux versions** : `public/cv/yann-siaka-cv.pdf` (français) et `public/cv/yann-siaka-cv-en.pdf` (anglais), même mise en page et même contenu, une page au format Lettre, sans numéro de téléphone. Proposées dans le hero, dans Contact et dans le pied de page ; le nom donné au fichier téléchargé suit sa langue (`Yann-Siaka-CV-FR.pdf`, `Yann-Siaka-CV-EN.pdf`).
-- **Le texte** est dans `scripts/cv/contenu.mjs`, une entrée par langue, rubrique par rubrique. Après une modification, `npm run cv` refait les deux PDF : mise en page du CV d'origine, police Arimo (la famille de Liberation Sans) incluse dans le fichier, liens cliquables (courriel, GitHub, LinkedIn, sites des projets), PDF balisé pour les lecteurs d'écran. Si une version dépasse une page, le script s'arrête sans rien écrire et dit laquelle.
+- **Le texte** est dans `scripts/cv/contenu.mjs`, une entrée par langue, rubrique par rubrique. Après une modification, `npm run cv` refait les deux PDF : mise en page du CV d'origine, police Arimo (la famille de Liberation Sans) incluse dans le fichier, liens cliquables (site, courriel, GitHub, LinkedIn, sites des projets), PDF balisé pour les lecteurs d'écran. Si une version dépasse une page, le script s'arrête sans rien écrire et dit laquelle.
+- **L'adresse du site** vient de `site.config.js` et s'écrit sans www ; le CV anglais ouvre la version anglaise. Après un changement de domaine, relancer `npm run cv`.
 - **Traduction** faite à la main, comme le site, en orthographe canadienne : la licence garde son intitulé d'origine à côté de son équivalent anglais, et le DUT est expliqué (*two-year university diploma*).
 - **Taille annoncée** : à côté de chaque lien, les lecteurs d'écran entendent la taille du fichier (33 ko en français, 32 ko en anglais, en ko de 1 000 octets). `npm run cv` l'affiche : la reporter dans `index.html` et `en/index.html` si elle change.
 
@@ -291,14 +293,13 @@ Chaque site en ligne a aussi sa fiche schema.org, dans le `<head>` des deux page
 - **Mobile** : matériau métal à la place du verre réfractif (l'affiche aussi), résolution limitée, interactions au toucher. Sous 1024 px, le symbole est en bas du hero : la scène se charge quand il approche de l'écran, et s'assemble sous les yeux du visiteur.
 - **Vidéos des prototypes** : lecture automatique, muettes, dès qu'elles arrivent à l'écran, sur ordinateur comme sur mobile ; arrêt hors de l'écran. Si un téléphone refuse la lecture automatique (mode économie d'énergie, données limitées), la vidéo repart au premier toucher. Jamais de lecture automatique avec « réduire les animations » : le bouton de lecture reste là.
 - three.js (≈ 140 ko gzip) arrive après la page, quand le navigateur est libre, et seulement si une vraie carte graphique est là : le test (`src/core/gpu.js`) précède le téléchargement, les robots et les outils de mesure ne le paient pas.
-- **Aucun saut au chargement** : en attendant Archivo, le texte s'affiche en Arial à la chasse d'Archivo (`@font-face` « Archivo Repli », `base.css`) et passe à la ligne aux mêmes endroits. Décalage mesuré : 0 à 360, 390 et 412 px, sur l'accueil comme sur le journal, avec un réseau de téléphone.
-- **Ouverture** (Lighthouse, mobile, médiane de cinq passages) : performance 95 (de 95 à 98), accessibilité 100, bonnes pratiques 100, référencement 100 ; plus grand élément affiché vers 1,7 s ; sur ordinateur, 100 partout. Le texte du hero se lit dès la première image ; l'interface démarre après le premier affichage, chaque section dans sa propre tâche ; les révélations passent par IntersectionObserver et Web Animations ; affiches des vidéos, police des mots d'accent et horloges arrivent après le premier écran.
+- **Aucun saut au chargement** : en attendant Archivo, le texte s'affiche en Arial à la chasse d'Archivo (`@font-face` « Archivo Repli », `base.css`, une valeur par graisse et par largeur de caractère) et passe à la ligne aux mêmes endroits. Décalage mesuré de 360 à 1 920 px, avec des polices en retard : 0,001 au plus sur l'accueil et l'index du journal, 0,015 sur un article. `npm run verify` refuse plus de 0,05.
+- **Ouverture** (Lighthouse, mobile, médiane de cinq passages) : performance 95 (de 95 à 98), accessibilité 100, bonnes pratiques 100, référencement 100 ; plus grand élément affiché vers 1,7 s ; sur ordinateur, 100 partout. En ligne, le 22 décembre 2026 : 98 sur mobile, 100 sur ordinateur. Le texte du hero se lit dès la première image ; l'interface démarre après le premier affichage, chaque section dans sa propre tâche ; les révélations passent par IntersectionObserver et Web Animations ; affiches des vidéos, police des mots d'accent et horloges arrivent après le premier écran.
 - **Sécurité** (`vercel.json`) : politique de sécurité du contenu stricte (rien ne se charge ni ne s'exécute hors du site, sauf le lecteur YouTube après un clic ; aucun style ni script en ligne, sauf une ligne autorisée par son empreinte, que `npm run verify` contrôle), pas d'intégration dans un cadre, référent limité, caméra, micro et géolocalisation coupés. Aucun témoin, aucune mesure d'audience ; un seul service tiers, Resend, appelé par le serveur quand une demande de projet part.
 - Le rendu 3D s'arrête quand le hero sort de l'écran ou que l'onglet est caché.
 
 ## Ce qui reste à faire
 
-- **Demande de projet** : poser les trois variables de Resend dans Vercel (voir [Demande de projet](#demande-de-projet)). D'ici là, la page propose l'envoi par courriel.
 - **Glorious Hall** : remettre `glorioushall.com` (lien et barre de la maquette) quand le domaine principal sera rétabli.
 - **Prototype Figma de l'ERP** : le lien « Voir le prototype » ne s'ouvre pour les visiteurs que si le fichier est partagé en lecture à toute personne qui a le lien.
 

@@ -18,7 +18,8 @@
 //                          toucher et pose ses lettres sur celles du titre,
 //                          une demande de projet part d'une carte et arrive, avec ou sans JavaScript, et une panne de
 //                          l'envoi laisse la demande prête à partir par courriel, un projet se voit sans défiler et
-//                          son aperçu s'ouvre, se ferme et mène à la demande comme au détail
+//                          son aperçu s'ouvre, se ferme et mène à la demande comme au détail, aucune page ne saute
+//                          quand ses polices arrivent en retard
 //
 // Le navigateur utilisé est Google Chrome installé sur l'ordinateur (ou Edge) ; pour en choisir un autre :
 //   CHROME_PATH=/chemin/vers/chrome npm run verify
@@ -784,6 +785,32 @@ try {
   }
   if (problems.length) fail('premier écran et aperçu des projets', problems);
   ok('un projet se voit sans défiler de 360 à 1 920 px ; son aperçu s’ouvre et se ferme au clavier, et mène à la demande comme au détail');
+
+  // i) polices en retard de 700 ms, comme sur un réseau lent : le texte d'attente a la même chasse (base.css) et passe à la
+  //    ligne aux mêmes endroits, la page ne saute pas. Mesure de Google (CLS) : bonne jusqu'à 0,1 ; ici, 0,05 au plus.
+  for (const path of pages) {
+    await Promise.all(
+      [[390, 844], [900, 1000], [1440, 900]].map(async ([width, height]) => {
+        const page = await browser.newPage({ viewport: { width, height } });
+        await page.route('**/*.woff2', async (route) => {
+          await new Promise((r) => setTimeout(r, 700));
+          await route.continue();
+        });
+        await page.addInitScript(() => {
+          window.__shifts = [];
+          new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__shifts.push([e.value, e.sources.map((s) => s.node && (s.node.className || s.node.nodeName)).filter(Boolean)[0]]))).observe({ type: 'layout-shift', buffered: true });
+        });
+        await page.goto(origin + path, { waitUntil: 'load' });
+        await page.waitForTimeout(1200);
+        const shifts = await page.evaluate(() => window.__shifts);
+        await page.close();
+        const total = shifts.reduce((sum, [value]) => sum + value, 0);
+        if (total > 0.05) problems.push(`${path} à ${width} px : la page saute quand ses polices arrivent (${total.toFixed(2)}, premier élément déplacé : ${shifts.sort((a, b) => b[0] - a[0])[0][1]})`);
+      }),
+    );
+  }
+  if (problems.length) fail('sauts au chargement', problems);
+  ok(`${pages.length} pages ne sautent pas quand leurs polices arrivent en retard, sur téléphone, tablette et ordinateur`);
 } finally {
   await browser.close();
   server.close();
