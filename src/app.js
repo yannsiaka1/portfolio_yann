@@ -7,6 +7,7 @@ import { ScrollTrigger } from './core/gsap.js';
 import { hashTarget } from './core/env.js';
 import { initScroll, scrollToTarget } from './core/scroll.js';
 import { fireIntro } from './core/state.js';
+import { introDone } from './core/intro.js';
 import { initClocks } from './ui/clocks.js';
 import { initNav } from './ui/nav.js';
 import { initCopy } from './ui/copy.js';
@@ -97,6 +98,8 @@ export async function initApp() {
   fireIntro();
   const arrival = holdHashTarget();
   arrival.jump();
+  // à la première visite, les sections attendent la fin de l'intro : les préparer pendant qu'elle joue la ferait saccader
+  await introDone;
 
   const sections = [initPosters, initReveals, initProjects, initMarquee, initSkills, initMethod, initContact, initClocks, initFooter];
   for (const init of sections) {

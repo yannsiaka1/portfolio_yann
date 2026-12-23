@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { intro } from './scripts/intro.mjs';
 import { journal } from './scripts/journal.mjs';
 import { site } from './scripts/site.mjs';
 
@@ -15,8 +16,8 @@ export default defineConfig(({ command }) => {
   return {
     // chemins relatifs : le build fonctionne à la racine d'un domaine comme dans un sous-dossier (GitHub Pages)
     base: './',
-    // adresse du site, plan du site, robots.txt et page 404 (scripts/site.mjs), puis le journal
-    plugins: [site({ pages: notes.pages }), notes.plugin],
+    // adresse du site, plan du site, robots.txt et page 404 (scripts/site.mjs), le journal, puis l'intro
+    plugins: [site({ pages: notes.pages }), notes.plugin, intro()],
     build: {
       target: 'es2020',
       // three.js est volontairement isolé dans son propre fichier (import dynamique dans main.js)
@@ -24,10 +25,10 @@ export default defineConfig(({ command }) => {
       // une police n'est jamais glissée dans la feuille de style en data: (Vite le fait sous 4 ko) : la politique de
       // sécurité n'accepte que les polices servies par le site (font-src 'self', vercel.json)
       assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
-      // deux pages d'accueil, même structure : le français à la racine, l'anglais dans en/ ; la page 404 ; puis les
-      // pages du journal
+      // deux pages d'accueil, même structure : le français à la racine, l'anglais dans en/ ; la page 404 ; le script de
+      // l'intro (scripts/intro.mjs) ; puis les pages du journal
       rollupOptions: {
-        input: { fr: page('./index.html'), en: page('./en/index.html'), notFound: page('./404.html'), ...notes.inputs },
+        input: { fr: page('./index.html'), en: page('./en/index.html'), notFound: page('./404.html'), intro: page('./src/intro/intro.js'), ...notes.inputs },
       },
     },
   };

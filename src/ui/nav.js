@@ -1,4 +1,4 @@
-// Barre de navigation : invite « yann@siaka:~/section$ », section en cours, menu mobile, ancres.
+// Barre de navigation : invite « siya:~/section$ », section en cours, menu mobile, ancres.
 import { $, $$ } from '../core/env.js';
 import { t } from '../core/i18n.js';
 import { scramble } from '../core/text.js';
@@ -87,7 +87,7 @@ export function initNav() {
     if (path !== currentPath) {
       const first = currentPath === null;
       currentPath = path;
-      // dans une section, l'invite se raccourcit sur les petits écrans (voir layout.css) ; à l'accueil, « yann@siaka:~$ »
+      // dans une section, l'invite se raccourcit sur les petits écrans (voir layout.css) ; à l'accueil, « siya:~$ »
       if (prompt) prompt.classList.toggle('is-deep', path !== '~');
       if (first) pathEl.textContent = path;
       else scramble(pathEl, path, 0.45);

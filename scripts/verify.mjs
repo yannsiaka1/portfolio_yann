@@ -11,7 +11,8 @@
 //                          politique de sécurité, aucun défilement horizontal de 320 à 2 560 px, aucune erreur
 //                          d'accessibilité (axe, WCAG 2.2 AA, et texte contrasté à 7:1, règle du projet) dans le thème
 //                          sombre comme dans le clair, barre sur une ligne, cibles de 48 px, un lien vers une section
-//                          ouvre la page sur elle, le bouton de thème change le thème et le retient
+//                          ouvre la page sur elle, le bouton de thème change le thème et le retient, l'intro joue à la
+//                          première visite seulement, se passe d'un toucher et pose ses lettres sur celles du titre
 //
 // Le navigateur utilisé est Google Chrome installé sur l'ordinateur (ou Edge) ; pour en choisir un autre :
 //   CHROME_PATH=/chemin/vers/chrome npm run verify
@@ -375,6 +376,7 @@ try {
   //    prime sur le réglage de l'appareil
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+    await context.addInitScript(() => localStorage.setItem('intro', '1')); // pas l'intro, dont le premier geste ne sert qu'à la passer
     const page = await context.newPage();
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
@@ -408,6 +410,7 @@ try {
   // thème sans ouvrir le menu
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
+    await context.addInitScript(() => localStorage.setItem('intro', '1')); // pas l'intro, dont le premier geste ne sert qu'à la passer
     const page = await context.newPage();
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     const r = await page.evaluate(() => {
@@ -425,6 +428,72 @@ try {
   }
   if (problems.length) fail('bouton de thème', problems);
   ok('le bouton de thème, dans la barre sur ordinateur comme sur téléphone, change le thème, le retient sur les autres pages, prime sur le réglage de l’appareil et suit un changement venu de l’extérieur');
+
+  // f) intro « Siya » : à la première visite de l'accueil seulement ; jamais vers une section ni avec « réduire les
+  //    animations » ; un toucher la passe ; le pied de page la rejoue ; ses lettres se posent sur celles du titre
+  const intro = (page) =>
+    page.evaluate(() => ({
+      plays: document.documentElement.classList.contains('has-intro'),
+      left: document.getElementById('intro').childElementCount,
+      replay: !document.getElementById('introReplay').hidden,
+      top: window.scrollY,
+    }));
+  for (const [path, width, height] of [['/', 390, 844], ['/en/', 1440, 900]]) {
+    const phone = width < 800;
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', isMobile: phone, hasTouch: phone });
+    const page = await context.newPage();
+    // l'horloge est avancée à la main, jusqu'à l'instant où les lettres sont posées et la page encore couverte
+    await page.clock.install();
+    await page.goto(origin + path, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    if (!(await intro(page)).plays) problems.push(`${path} : l’intro ne joue pas à la première visite`);
+    await page.clock.runFor(1755);
+    const gaps = await page.evaluate(() => {
+      const size = parseFloat(getComputedStyle(document.querySelector('.hero__name')).fontSize);
+      const lines = [...document.querySelectorAll('.hero__name-line')];
+      const letter = (line) => {
+        const range = document.createRange();
+        range.setStart(line.firstChild, 0);
+        range.setEnd(line.firstChild, 1);
+        return range.getBoundingClientRect();
+      };
+      // bord gauche du « S » et du « Y » dans leur chasse, en millièmes de cadratin
+      return [[0, 56.2, lines[1]], [2, 17.8, lines[0]]].map(([i, bearing, line]) => {
+        const drawn = document.querySelectorAll('.intro__svg .intro__ink path')[i].getBoundingClientRect();
+        return Math.abs(drawn.left - (bearing * size) / 1000 - letter(line).left);
+      });
+    });
+    if (gaps.some((g) => !(g < 1))) problems.push(`${path} : les lettres de l’intro se posent à ${gaps.map((g) => g.toFixed(1)).join(' et ')} px de celles du titre`);
+    await page.clock.runFor(3000);
+    const end = await intro(page);
+    if (end.plays || end.left) problems.push(`${path} : l’intro ne laisse pas la place à la page`);
+    await page.clock.resume();
+    await page.reload({ waitUntil: 'load' });
+    if ((await intro(page)).plays) problems.push(`${path} : l’intro rejoue à la deuxième visite`);
+    // relecture depuis le pied de page, puis un geste la passe
+    await page.waitForFunction(() => !document.getElementById('introReplay').hidden, null, { timeout: 8000 }).catch(() => problems.push(`${path} : « Rejouer l’intro » reste caché`));
+    await page.locator('#introReplay button').click();
+    const again = await intro(page);
+    if (!again.plays || again.top > 1) problems.push(`${path} : « Rejouer l’intro » ne relance pas l’intro en haut de la page`);
+    // le geste vise le bouton principal du hero, caché dessous : il passe l'intro et n'ouvre rien d'autre
+    const under = await page.locator('.hero__actions .btn--primary').boundingBox();
+    if (phone) await page.touchscreen.tap(under.x + under.width / 2, under.y + under.height / 2);
+    else await page.mouse.click(under.x + under.width / 2, under.y + under.height / 2);
+    await page.waitForTimeout(1600);
+    const passed = await intro(page);
+    if (passed.plays) problems.push(`${path} : un geste ne passe pas l’intro`);
+    if (passed.top > 1) problems.push(`${path} : le geste qui passe l’intro ouvre aussi le bouton caché dessous`);
+    await context.close();
+  }
+  for (const [path, reducedMotion, why] of [['/#contact', 'no-preference', 'quand l’adresse vise une section'], ['/', 'reduce', 'avec « réduire les animations »']]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+    const page = await context.newPage();
+    await page.goto(origin + path, { waitUntil: 'load' });
+    if ((await intro(page)).plays) problems.push(`l’intro joue ${why}`);
+    await context.close();
+  }
+  if (problems.length) fail('intro de la première visite', problems);
+  ok('l’intro joue à la première visite seulement, se pose sur le titre, se passe d’un geste et se rejoue depuis le pied de page');
 } finally {
   await browser.close();
   server.close();

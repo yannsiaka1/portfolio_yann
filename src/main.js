@@ -7,6 +7,7 @@ import './styles/index.css';
 
 import { initApp } from './app.js';
 import { hasGpu } from './core/gpu.js';
+import { introDone } from './core/intro.js';
 import { signalGlReady } from './core/state.js';
 
 // l'interface démarre juste après le premier affichage : le hero, écrit en HTML et animé en CSS, n'attend pas les
@@ -41,10 +42,13 @@ else afterLoad(() => whenIdle(accentReady));
 if (navigator.connection && navigator.connection.saveData) {
   signalGlReady(false);
 } else {
+  // après l'intro de la première visite, pour la même raison que les sections (src/app.js)
   afterLoad(() =>
-    whenIdle(() => {
-      if (hasGpu(document.getElementById('gl'))) startScene();
-      else signalGlReady(false);
-    }),
+    introDone.then(() =>
+      whenIdle(() => {
+        if (hasGpu(document.getElementById('gl'))) startScene();
+        else signalGlReady(false);
+      }),
+    ),
   );
 }

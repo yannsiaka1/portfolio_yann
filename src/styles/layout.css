@@ -31,7 +31,7 @@
   min-height: var(--header-h);
 }
 
-/* Invite « yann@siaka:~/section$ » : le chemin suit la section lue (src/ui/nav.js). */
+/* Invite « siya:~/section$ » : le chemin suit la section lue (src/ui/nav.js). */
 .prompt {
   display: inline-flex;
   align-items: center;
@@ -136,12 +136,11 @@
 }
 
 /* petit écran d'ordinateur (1024 à 1279 px) : onglets resserrés et collés (leurs cibles se touchent sans se chevaucher),
-   alignés à droite près du bouton ; invite « yann:~$ » à l'accueil et « ~/section$ » dans une section. Six onglets
+   alignés à droite près du bouton ; invite « siya:~$ » à l'accueil et « ~/section$ » dans une section. Six onglets
    et le bouton ne tiennent pas centrés à ces largeurs, surtout en anglais : le centrage commence à 1280 px. */
 @media (min-width: 64rem) and (max-width: 79.99rem) {
-  .prompt__host,
   .prompt.is-deep .prompt__user,
-  .prompt.is-deep .prompt__host + .prompt__sep {
+  .prompt.is-deep .prompt__user + .prompt__sep {
     display: none;
   }
 
@@ -189,9 +188,8 @@
 
 /* Mobile : la barre ne passe jamais à la ligne (avec JavaScript ; sans, la navigation s'affiche dessous). Écarts
    resserrés à 8 px, boutons de langue et Menu resserrés, à côté du carré du bouton de thème. Dans une section (chemin
-   plus long), l'invite se raccourcit : « yann:~/section$ » sous 480 px, « ~/section$ » sous 432 px ; sous 375 px, le
-   chemin le plus long se coupe (« ~/competen…$ »). À l'accueil, « yann@siaka:~$ » reste entier jusqu'à 375 px ; en
-   dessous, « yann:~$ », et sous 336 px le globe seul, dans un carré. */
+   plus long), l'invite se raccourcit en « ~/section$ » sous 432 px ; sous 375 px, le chemin le plus long se coupe
+   (« ~/competen…$ »). À l'accueil, « siya:~$ » reste entier partout, avec le globe seul, dans un carré, sous 336 px. */
 @media (max-width: 63.99rem) {
   .js .site-header__inner {
     flex-wrap: nowrap;
@@ -207,21 +205,9 @@
   }
 }
 
-@media (max-width: 29.99rem) {
-  .prompt.is-deep .prompt__host {
-    display: none;
-  }
-}
-
 @media (max-width: 26.99rem) {
   .prompt.is-deep .prompt__user,
-  .prompt.is-deep .prompt__host + .prompt__sep {
-    display: none;
-  }
-}
-
-@media (max-width: 23.43rem) {
-  .prompt__host {
+  .prompt.is-deep .prompt__user + .prompt__sep {
     display: none;
   }
 }
