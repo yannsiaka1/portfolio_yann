@@ -267,7 +267,7 @@ Pour rafraîchir une capture : construire le site depuis son dépôt (`npm run b
 | Glorious Hall | site client | [glorious-hall-4wah.vercel.app](https://glorious-hall-4wah.vercel.app/) (le domaine principal, glorioushall.com, est momentanément indisponible) |
 | Veille animation 3D | application en ligne | [application](https://veille-animation-3d.vercel.app/) · [code](https://github.com/yannsiaka1/veille-animation-3d) |
 | Lynx Eyes Basketball | site en ligne, en construction | [site](https://yannsiaka1.pythonanywhere.com/) · [code](https://github.com/yannsiaka1/lynx-eyes-basketball) |
-| EasyTravel | projet d'études | [site](https://easytravel-front-wine.vercel.app/) · [interface](https://github.com/yannsiaka1/easytravel-front) · [API](https://github.com/yannsiaka1/easytravel-back) |
+| EasyTravel | projet d'études | [site](https://easytravel-front-vada.vercel.app/) · [interface](https://github.com/yannsiaka1/easytravel-front) · [API](https://github.com/yannsiaka1/easytravel-back) |
 | Easy Life | produit en construction | pas de lien public (dépôt privé ; le prototype est montré en vidéo) |
 | ERP de l'IUT de Douala | projet tutoré | [site](https://projet-tutore-front.vercel.app/) · [prototype Figma](https://www.figma.com/proto/7nfi85vIzlb9tWb1Ba9PSs?node-id=26-330&starting-point-node-id=8%3A2) · [interface](https://github.com/yannsiaka1/projet-tutore-front) · [API](https://github.com/yannsiaka1/projet-tutore-back) |
 
