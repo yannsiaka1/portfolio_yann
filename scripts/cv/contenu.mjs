@@ -79,7 +79,7 @@ export const CV = {
       {
         nom: 'EasyTravel - projet académique',
         outils: 'React / Vite',
-        lien: 'easytravel-front-wine.vercel.app',
+        lien: 'easytravel-front-vada.vercel.app',
         point: 'Application web académique développée avec React/Vite et déployée sur Vercel.',
       },
       {
@@ -169,7 +169,7 @@ export const CV = {
       {
         nom: 'EasyTravel - academic project',
         outils: 'React / Vite',
-        lien: 'easytravel-front-wine.vercel.app',
+        lien: 'easytravel-front-vada.vercel.app',
         point: 'Academic web application built with React/Vite and deployed on Vercel.',
       },
       {
